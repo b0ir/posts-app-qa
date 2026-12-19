@@ -5,7 +5,7 @@
 [![mutación ≥80%](https://img.shields.io/badge/mutaci%C3%B3n-%E2%89%A580%25-brightgreen)](#calidad)
 [![E2E Chromium | Firefox | WebKit](https://img.shields.io/badge/E2E-Chromium%20%7C%20Firefox%20%7C%20WebKit-blue)](#estrategia-de-pruebas)
 
-Aplicación de Posts (nombre y descripción) con React, NestJS y PostgreSQL, construida con foco en pruebas automatizadas. Se pueden crear, listar, eliminar y filtrar posts por nombre; la lista se pide una sola vez por carga de la página.
+Aplicación de Posts (nombre y descripción) con React, NestJS y PostgreSQL, construida con foco en pruebas automatizadas. Se pueden crear, listar, eliminar y filtrar posts por nombre.
 
 El plan de pruebas (requisitos, criterios de aceptación, casos de prueba y matriz de trazabilidad) está en [`docs/TEST-PLAN.md`](docs/TEST-PLAN.md).
 
