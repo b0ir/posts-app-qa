@@ -1,0 +1,14 @@
+:root {
+  --color-text: #1f2328;
+  --color-background: #f6f5f1;
+  --font-family-base: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --space-md: 1rem;
+  --space-lg: 2rem;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family-base);
+  color: var(--color-text);
+  background: var(--color-background);
+}
