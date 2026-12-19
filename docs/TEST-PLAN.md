@@ -52,7 +52,7 @@ Los posts se guardan en PostgreSQL mediante migraciones de Prisma.
 
 - **AC1:** Toda clave JSON que devuelve la API es camelCase (`createdAt`, nunca `created_at`).
 - **AC2:** Un fixture versionado `contract/post.json` se contrasta con la respuesta real de la API (mismas claves y mismos tipos de valor) mediante una prueba de integración de la API, y se verifica en tipos del lado web con `satisfies Post` más una prueba del conjunto de claves. Cambiar un lado sin el otro hace fallar una prueba.
-- **AC3:** Los identificadores de JS/TS son camelCase, lo que impone la regla de lint `@typescript-eslint/naming-convention` (el lint bloquea CI).
+- **AC3:** Los identificadores de JS/TS son camelCase, lo que impone la regla de lint `@typescript-eslint/naming-convention` (el lint bloquea CI). Este criterio lo verifica el job de lint bloqueante de CI, no un caso de prueba.
 
 **Interfaz web.** Idioma de la interfaz: español, con las etiquetas del wireframe. Disposición de arriba abajo: **Filtro** (campo `Filtro de Nombre` y `Buscar`), **Lista** (tabla `Nombre | Descripción | Acción`, con `Eliminar` por fila) y **Formulario** (`Nombre`, `Descripción`, `Crear`). Cada parte es un componente propio.
 
@@ -109,14 +109,14 @@ Los posts se guardan en PostgreSQL mediante migraciones de Prisma.
 
 ## Estrategia de pruebas
 
-| Nivel              | Herramienta                                         | Cubre                                                                                                                |
-| ------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Unitaria de API    | Jest (módulo de testing de NestJS, Prisma simulado) | lógica del servicio, reglas de validación de DTO, filtro de excepciones, análisis del id                             |
-| Integración de API | Jest + Supertest + Postgres real                    | REQ-01 a REQ-06 sobre HTTP; la base de datos se trunca entre pruebas                                                 |
-| Unitaria web       | Jest                                                | reducers de slices, thunks (guarda de carga única), selector y normalizador del filtro, validación en el cliente     |
-| Componentes web    | Jest + React Testing Library                        | comportamiento y estados de Form, Filter, List y ConfirmDialog (red simulada en el cliente de la API)                |
-| E2E                | Playwright (POM) sobre el stack de Compose          | REQ-07 a REQ-12 de punta a punta: aserciones sobre el conteo de solicitudes, estados vacío y de error simulados, axe |
-| Mutación           | Stryker (runner de Jest)                            | API: servicio + DTOs + filtro; web: slice + selectores + validación                                                  |
+| Nivel              | Herramienta                                         | Cubre                                                                                                                      |
+| ------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Unitaria de API    | Jest (módulo de testing de NestJS, Prisma simulado) | lógica del servicio, reglas de validación de DTO, filtro de excepciones, análisis del id                                   |
+| Integración de API | Jest + Supertest + Postgres real                    | REQ-01 a REQ-06 sobre HTTP, contra una base `posts_test` que se recrea y migra en cada ejecución y se trunca entre pruebas |
+| Unitaria web       | Jest                                                | reducers de slices, thunks (guarda de carga única), selector y normalizador del filtro, validación en el cliente           |
+| Componentes web    | Jest + React Testing Library                        | comportamiento y estados de Form, Filter, List y ConfirmDialog (red simulada en el cliente de la API)                      |
+| E2E                | Playwright (POM) sobre el stack de Compose          | REQ-07 a REQ-12 de punta a punta: aserciones sobre el conteo de solicitudes, estados vacío y de error simulados, axe       |
+| Mutación           | Stryker (runner de Jest)                            | API: servicio + DTOs + filtro; web: slice + selectores + validación                                                        |
 
 Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las pruebas de Playwright además llevan etiquetas `@REQ-nn`, y el título de cada prueba incluye su ID `[TC-…]`.
 
@@ -149,15 +149,44 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 
 ## Casos de prueba
 
-| ID  | REQ | Nivel | Descripción | Archivo |
-| --- | --- | ----- | ----------- | ------- |
+| ID        | REQ            | Nivel       | Descripción                                                                                                                                                                                                                | Archivo                                            |
+| --------- | -------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| TC-API-01 | REQ-01         | Unitaria    | Health responde ok tras un `SELECT 1` a la base de datos y 503 cuando la consulta falla                                                                                                                                    | `apps/api/src/health/health.controller.spec.ts`    |
+| TC-API-02 | REQ-02         | Unitaria    | El servicio guarda solo nombre y descripción y devuelve el post creado                                                                                                                                                     | `apps/api/src/posts/posts.service.spec.ts`         |
+| TC-API-03 | REQ-03         | Unitaria    | El listado pide todos los posts ordenados por `createdAt` y luego `id`, ambos descendentes                                                                                                                                 | `apps/api/src/posts/posts.service.spec.ts`         |
+| TC-API-04 | REQ-04         | Unitaria    | Eliminar devuelve el post eliminado; un registro inexistente (P2025) se convierte en 404; otros errores se propagan sin cambios                                                                                            | `apps/api/src/posts/posts.service.spec.ts`         |
+| TC-API-05 | REQ-04         | Unitaria    | El pipe de `id` acepta solo enteros canónicos entre 1 y 2147483647 y rechaza `abc`, `1.5`, `0`, `-1`, `2147483648`, `01`, `0x10` y `1e3`                                                                                   | `apps/api/src/posts/post-id.pipe.spec.ts`          |
+| TC-API-06 | REQ-05         | Unitaria    | Límites en puntos de código: 1/100 y 1/500 se aceptan, 0/101 y 0/501 se rechazan; un nombre de 100 puntos de código que termina en emoji se acepta; 101 puntos de código con U+FE0F se rechazan; tildes y emoji se aceptan | `apps/api/src/posts/dto/create-post.dto.spec.ts`   |
+| TC-API-07 | REQ-02, REQ-05 | Unitaria    | Se recortan los espacios antes de validar; campos obligatorios, solo cadenas, sin propiedades desconocidas; un mensaje por regla violada                                                                                   | `apps/api/src/posts/dto/create-post.dto.spec.ts`   |
+| TC-API-08 | REQ-04, REQ-05 | Unitaria    | Todo error responde con una sola forma `{ statusCode, error, message[] }`; un error inesperado responde 500 genérico sin filtrar detalles                                                                                  | `apps/api/src/common/api-exception.filter.spec.ts` |
+| TC-API-09 | REQ-01         | Integración | Las migraciones crean la tabla `posts` con columnas en snake_case (`created_at`) y los tipos esperados en una base de datos vacía                                                                                          | `apps/api/test/database.int-spec.ts`               |
+| TC-API-10 | REQ-01         | Integración | Un post creado sigue en `GET /api/posts` después de reiniciar la API                                                                                                                                                       | `apps/api/test/database.int-spec.ts`               |
+| TC-API-11 | REQ-01         | Integración | `GET /api/health` responde 200 `{"status":"ok"}` con la base de datos accesible y 503 con el cuerpo de error cuando no lo está                                                                                             | `apps/api/test/database.int-spec.ts`               |
+| TC-API-12 | REQ-02         | Integración | `POST /api/posts` responde 201 con el post creado, con `id` y `createdAt` nuevos, y lo guarda                                                                                                                              | `apps/api/test/posts.int-spec.ts`                  |
+| TC-API-13 | REQ-02         | Integración | Los espacios al inicio y al final se recortan antes de guardar                                                                                                                                                             | `apps/api/test/posts.int-spec.ts`                  |
+| TC-API-14 | REQ-02         | Integración | Dos posts con el mismo nombre se crean ambos                                                                                                                                                                               | `apps/api/test/posts.int-spec.ts`                  |
+| TC-API-15 | REQ-03         | Integración | `GET /api/posts` responde `[]` con la base vacía y los 150 posts, sin paginar, con datos                                                                                                                                   | `apps/api/test/posts.int-spec.ts`                  |
+| TC-API-16 | REQ-03         | Integración | Orden por `createdAt` descendente y, en empates, por `id` descendente                                                                                                                                                      | `apps/api/test/posts.int-spec.ts`                  |
+| TC-API-17 | REQ-04         | Integración | `DELETE /api/posts/:id` responde 200 con el post eliminado, que deja de aparecer en el listado                                                                                                                             | `apps/api/test/posts.int-spec.ts`                  |
+| TC-API-18 | REQ-04         | Integración | Un `id` inexistente o ya eliminado responde 404 con el cuerpo de error                                                                                                                                                     | `apps/api/test/posts.int-spec.ts`                  |
+| TC-API-19 | REQ-04         | Integración | Un `id` que no es un entero entre 1 y 2147483647 responde 400, nunca 500, y no borra nada                                                                                                                                  | `apps/api/test/posts.int-spec.ts`                  |
+| TC-API-20 | REQ-05         | Integración | Cada violación responde 400 con un mensaje por regla violada y no guarda nada; un JSON mal formado también responde 400                                                                                                    | `apps/api/test/posts.int-spec.ts`                  |
+| TC-API-21 | REQ-05         | Integración | Límites exactos sobre HTTP: 100/500 y 100 puntos de código con emoji se guardan tal cual; 101/501, U+FE0F y solo espacios responden 400, nunca un error de base de datos                                                   | `apps/api/test/posts.int-spec.ts`                  |
+| TC-API-22 | REQ-06         | Integración | Toda clave JSON de toda respuesta (éxito y error) está en camelCase                                                                                                                                                        | `apps/api/test/contract.int-spec.ts`               |
+| TC-API-23 | REQ-06         | Integración | La respuesta real coincide con `contract/post.json`: mismas claves y mismos tipos de valor                                                                                                                                 | `apps/api/test/contract.int-spec.ts`               |
 
 _Se completa a medida que se implementan los requisitos._
 
 ## Matriz de trazabilidad
 
-| REQ | Casos de prueba |
-| --- | --------------- |
+| REQ    | Casos de prueba                                                  |
+| ------ | ---------------------------------------------------------------- |
+| REQ-01 | TC-API-01, TC-API-09, TC-API-10, TC-API-11                       |
+| REQ-02 | TC-API-02, TC-API-07, TC-API-12, TC-API-13, TC-API-14            |
+| REQ-03 | TC-API-03, TC-API-15, TC-API-16                                  |
+| REQ-04 | TC-API-04, TC-API-05, TC-API-08, TC-API-17, TC-API-18, TC-API-19 |
+| REQ-05 | TC-API-06, TC-API-07, TC-API-08, TC-API-20, TC-API-21            |
+| REQ-06 | TC-API-22, TC-API-23                                             |
 
 _Se completa a medida que se implementan los requisitos._
 
@@ -165,12 +194,6 @@ _Se completa a medida que se implementan los requisitos._
 
 Los requisitos listados aquí quedan exentos de la verificación de trazabilidad hasta que se implementen; al final del proyecto esta lista debe estar vacía.
 
-- REQ-01
-- REQ-02
-- REQ-03
-- REQ-04
-- REQ-05
-- REQ-06
 - REQ-07
 - REQ-08
 - REQ-09
