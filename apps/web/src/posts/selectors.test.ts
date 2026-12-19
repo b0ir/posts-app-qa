@@ -32,7 +32,7 @@ describe('selectors', () => {
     expect(selectVisiblePosts(stateWith({ appliedFilter: 'cafe' }))).toEqual([cafe]);
     expect(selectVisiblePosts(stateWith({ appliedFilter: 'MAÑANA' }))).toEqual([cafe]);
     expect(selectVisiblePosts(stateWith({ appliedFilter: 'post 2' }))).toEqual([otherPost2, post2]);
-    expect(selectVisiblePosts(stateWith({ appliedFilter: ' de la ' }))).toEqual([cafe]);
+    expect(selectVisiblePosts(stateWith({ appliedFilter: '  CAFE  ' }))).toEqual([cafe]);
   });
 
   it('[TC-WEB-08] returns no posts when nothing matches', () => {
