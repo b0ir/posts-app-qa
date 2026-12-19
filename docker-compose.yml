@@ -19,6 +19,7 @@ services:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
     environment:
       PORT: 3000
       DATABASE_URL: postgresql://${POSTGRES_USER:-posts}:${POSTGRES_PASSWORD:-posts}@db:5432/${POSTGRES_DB:-posts}
