@@ -20,7 +20,7 @@ El plan de pruebas (requisitos, criterios de aceptación, casos de prueba y matr
 | Web            | React 19, Redux Toolkit 2, Vite 8, CSS Modules                              |
 | API            | NestJS 12, Prisma 7, Swagger (OpenAPI)                                      |
 | Base de datos  | PostgreSQL 18                                                               |
-| Lenguaje       | TypeScript sobre Node.js 26                                    |
+| Lenguaje       | TypeScript sobre Node.js 26                                                 |
 | Pruebas        | Jest 30, React Testing Library, Supertest, Playwright 1.66, axe, Stryker 10 |
 | Ejecución y CI | Docker Compose, nginx, GitHub Actions, gitleaks                             |
 
