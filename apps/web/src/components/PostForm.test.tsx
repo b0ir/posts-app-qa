@@ -34,7 +34,8 @@ describe('PostForm', () => {
     const { client, user } = await renderLoaded();
 
     await user.type(nameInput(), '   ');
-    await user.type(descriptionInput(), 'a'.repeat(501));
+    await user.click(descriptionInput());
+    await user.paste('a'.repeat(501));
     await user.click(screen.getByRole('button', { name: 'Crear' }));
 
     expect(nameInput()).toHaveAttribute('aria-invalid', 'true');
@@ -51,7 +52,8 @@ describe('PostForm', () => {
   it('[TC-WEB-15] rejects a 101-character name and a NUL character on the client', async () => {
     const { client, user } = await renderLoaded();
 
-    await user.type(nameInput(), 'a'.repeat(101));
+    await user.click(nameInput());
+    await user.paste('a'.repeat(101));
     await user.type(descriptionInput(), 'ok');
     await user.click(screen.getByRole('button', { name: 'Crear' }));
     expect(nameInput()).toHaveAccessibleDescription(
