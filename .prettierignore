@@ -6,3 +6,4 @@ e2e/test-results/
 apps/api/src/generated/
 .stryker-tmp/
 reports/
+.claude/
