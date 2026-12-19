@@ -196,9 +196,12 @@ describe('PostList focus after the row is removed', () => {
   });
 
   it('[TC-WEB-26] moves focus to the Lista heading after deleting the only row', async () => {
-    await confirmDeleteOf('POST 1', [second], second);
+    const { user } = await confirmDeleteOf('POST 1', [second], second);
 
     expect(screen.getByRole('heading', { name: 'Lista' })).toHaveFocus();
+    // The heading takes focus from script only: Tab moves on to the form, not to another heading.
+    await user.tab();
+    expect(screen.getByLabelText('Nombre', { exact: true })).toHaveFocus();
   });
 
   it('[TC-WEB-26] moves focus to the next row when the post was already gone (404)', async () => {

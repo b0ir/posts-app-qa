@@ -26,29 +26,24 @@ export function PostList({ headingRef }: PostListProps) {
   const notice = useAppSelector((state) => state.posts.notice);
   const visiblePosts = useAppSelector(selectVisiblePosts);
   const [confirming, setConfirming] = useState<Post | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const triggerRowRef = useRef(0);
+  const triggerRowRef = useRef<number | null>(null);
   const tableBodyRef = useRef<HTMLTableSectionElement>(null);
 
   // Runs after the commit that removed the dialog, when the row buttons are enabled again.
-  // Focus goes back to the row's button; if the row is gone, to the row now in its place
-  // (the next one, else the previous one), and to the list heading when no row is left.
+  // Focus goes to the button of the row at the trigger's index: the same row if it is still
+  // there, else the one now in its place (the next one, else the previous one), and to the
+  // list heading when no row is left.
   useEffect(() => {
-    const trigger = triggerRef.current;
-    if (confirming !== null || trigger === null) {
-      return;
-    }
-    if (trigger.isConnected) {
-      trigger.focus();
+    const rowIndex = triggerRowRef.current;
+    if (confirming !== null || rowIndex === null) {
       return;
     }
     const rows = tableBodyRef.current?.rows;
-    const row = rows?.item(triggerRowRef.current) ?? rows?.item(triggerRowRef.current - 1);
+    const row = rows?.item(rowIndex) ?? rows?.item(rowIndex - 1);
     (row?.querySelector('button') ?? headingRef.current)?.focus();
   }, [confirming, headingRef]);
 
-  function askToDelete(post: Post, trigger: HTMLButtonElement, rowIndex: number) {
-    triggerRef.current = trigger;
+  function askToDelete(post: Post, rowIndex: number) {
     triggerRowRef.current = rowIndex;
     setConfirming(post);
   }
@@ -125,8 +120,8 @@ export function PostList({ headingRef }: PostListProps) {
                     className={controls.dangerText}
                     aria-label={`Eliminar ${post.name}`}
                     disabled={deletingId !== null}
-                    onClick={(event) => {
-                      askToDelete(post, event.currentTarget, rowIndex);
+                    onClick={() => {
+                      askToDelete(post, rowIndex);
                     }}
                   >
                     Eliminar
