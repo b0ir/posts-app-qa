@@ -36,7 +36,7 @@ npx playwright install chromium
 | `npm run check`            | lint + format:check + typecheck + test:coverage                                       |
 | `npm run lint`             | ESLint en todo el repositorio                                                         |
 | `npm run format:check`     | Verifica el formato                                                                   |
-| `npm run typecheck`        | Revisa los tipos de TypeScript de cada workspace, sin generar archivos                |
+| `npm run typecheck`        | Revisa los types de TypeScript de cada workspace, sin generar archivos (`--noEmit`)   |
 | `npm run test:coverage`    | Pruebas unitarias con cobertura (mínimo 90% de líneas y ramas por workspace)          |
 | `npm run format`           | Formatea con Prettier                                                                 |
 | `npm test`                 | Pruebas unitarias (API, web y script de trazabilidad)                                 |
