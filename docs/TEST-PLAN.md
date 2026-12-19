@@ -85,6 +85,7 @@ El fixture versionado `contract/post.json` es la única definición compartida d
 - **AC3:** Al confirmar se envía un `DELETE`; el botón de confirmar se deshabilita mientras la solicitud está en curso; con 200 el diálogo se cierra y la fila se quita.
 - **AC4:** Ante un error de red o 5xx el diálogo se cierra, la fila permanece y se muestra "No se pudo eliminar el post".
 - **AC5:** Ante un error 404 (ya eliminado en otro lugar) la fila se quita y se muestra "El post ya no existía".
+- **AC6:** Cuando la fila se quita (200 o 404), el foco pasa al botón `Eliminar` de la fila que ocupa su lugar (la siguiente o, si era la última, la anterior); si no queda ninguna fila, al título de la región Lista.
 
 ### REQ-11 Filtrar posts por nombre, de forma local
 
@@ -200,6 +201,7 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 | TC-WEB-23 | REQ-11         | Componente  | El filtro se aplica con `Buscar` o Enter, no al escribir; ignora mayúsculas, tildes y espacios; un término vacío muestra todo; sin coincidencias anuncia «Sin resultados para «{término}»» como mensaje de estado; no envía solicitudes                                                     | `apps/web/src/components/PostFilter.test.tsx`                                   |
 | TC-WEB-24 | REQ-11         | Componente  | El campo de filtro corta en 100 puntos de código al pegar o escribir, sin partir un emoji, y acepta exactamente 100                                                                                                                                                                         | `apps/web/src/components/PostFilter.test.tsx`                                   |
 | TC-WEB-25 | REQ-05, REQ-11 | Unitaria    | El largo se cuenta en puntos de código (un emoji cuenta como uno) y el recorte a N puntos de código no parte un emoji                                                                                                                                                                       | `apps/web/src/posts/codePoints.test.ts`                                         |
+| TC-WEB-26 | REQ-10         | Componente  | Tras quitar una fila (200 o 404), el foco pasa al `Eliminar` de la fila siguiente, a la anterior si era la última, o al título «Lista» si no quedan filas                                                                                                                                   | `apps/web/src/components/PostList.test.tsx`                                     |
 
 _Se completa a medida que se implementan los requisitos._
 
@@ -216,7 +218,7 @@ _Se completa a medida que se implementan los requisitos._
 | REQ-07 | TC-WEB-01, TC-WEB-02, TC-WEB-12                                                        |
 | REQ-08 | TC-WEB-04, TC-WEB-05, TC-WEB-10, TC-WEB-16, TC-WEB-17, TC-WEB-18, TC-WEB-19            |
 | REQ-09 | TC-WEB-03, TC-WEB-13, TC-WEB-14                                                        |
-| REQ-10 | TC-WEB-06, TC-WEB-10, TC-WEB-20, TC-WEB-21, TC-WEB-22                                  |
+| REQ-10 | TC-WEB-06, TC-WEB-10, TC-WEB-20, TC-WEB-21, TC-WEB-22, TC-WEB-26                       |
 | REQ-11 | TC-WEB-05, TC-WEB-07, TC-WEB-08, TC-WEB-19, TC-WEB-23, TC-WEB-24, TC-WEB-25            |
 
 _Se completa a medida que se implementan los requisitos._

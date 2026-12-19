@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Post } from '../posts/post';
 import { deletePost, noticeDismissed } from '../posts/postsSlice';
 import { selectVisiblePosts } from '../posts/selectors';
@@ -12,7 +12,12 @@ const NOTICE_COPY = {
   alreadyDeleted: 'El post ya no existía',
 } as const;
 
-export function PostList() {
+interface PostListProps {
+  // Where focus goes when a delete leaves no row to land on.
+  headingRef: RefObject<HTMLHeadingElement | null>;
+}
+
+export function PostList({ headingRef }: PostListProps) {
   const dispatch = useAppDispatch();
   const status = useAppSelector((state) => state.posts.status);
   const hasPosts = useAppSelector((state) => state.posts.items.length > 0);
@@ -22,17 +27,29 @@ export function PostList() {
   const visiblePosts = useAppSelector(selectVisiblePosts);
   const [confirming, setConfirming] = useState<Post | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const triggerRowRef = useRef(0);
+  const tableBodyRef = useRef<HTMLTableSectionElement>(null);
 
   // Runs after the commit that removed the dialog, when the row buttons are enabled again.
-  // After a successful delete the row's button is gone, so focus is left where it is.
+  // Focus goes back to the row's button; if the row is gone, to the row now in its place
+  // (the next one, else the previous one), and to the list heading when no row is left.
   useEffect(() => {
-    if (confirming === null && triggerRef.current?.isConnected) {
-      triggerRef.current.focus();
+    const trigger = triggerRef.current;
+    if (confirming !== null || trigger === null) {
+      return;
     }
-  }, [confirming]);
+    if (trigger.isConnected) {
+      trigger.focus();
+      return;
+    }
+    const rows = tableBodyRef.current?.rows;
+    const row = rows?.item(triggerRowRef.current) ?? rows?.item(triggerRowRef.current - 1);
+    (row?.querySelector('button') ?? headingRef.current)?.focus();
+  }, [confirming, headingRef]);
 
-  function askToDelete(post: Post, trigger: HTMLButtonElement) {
+  function askToDelete(post: Post, trigger: HTMLButtonElement, rowIndex: number) {
     triggerRef.current = trigger;
+    triggerRowRef.current = rowIndex;
     setConfirming(post);
   }
 
@@ -97,8 +114,8 @@ export function PostList() {
               </th>
             </tr>
           </thead>
-          <tbody>
-            {visiblePosts.map((post) => (
+          <tbody ref={tableBodyRef}>
+            {visiblePosts.map((post, rowIndex) => (
               <tr key={post.id}>
                 <td className={styles.name}>{post.name}</td>
                 <td className={styles.description}>{post.description}</td>
@@ -109,7 +126,7 @@ export function PostList() {
                     aria-label={`Eliminar ${post.name}`}
                     disabled={deletingId !== null}
                     onClick={(event) => {
-                      askToDelete(post, event.currentTarget);
+                      askToDelete(post, event.currentTarget, rowIndex);
                     }}
                   >
                     Eliminar

@@ -168,3 +168,47 @@ describe('PostList delete', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
+
+describe('PostList focus after the row is removed', () => {
+  const third = makePost({ id: 3, name: 'POST 3', description: 'Tercero' });
+
+  async function confirmDeleteOf(name: string, posts: Post[], removed: Post) {
+    const view = await renderLoadedApp(posts);
+    view.client.remove.mockResolvedValueOnce(removed);
+    await view.user.click(rowButton(name));
+    await view.user.click(confirmButton());
+    await waitFor(() => {
+      expect(screen.queryByRole('cell', { name })).not.toBeInTheDocument();
+    });
+    return view;
+  }
+
+  it('[TC-WEB-26] moves focus to the next row after deleting a middle row', async () => {
+    await confirmDeleteOf('POST 2', [third, first, second], first);
+
+    expect(rowButton('POST 1')).toHaveFocus();
+  });
+
+  it('[TC-WEB-26] moves focus to the previous row after deleting the last row', async () => {
+    await confirmDeleteOf('POST 1', [third, first, second], second);
+
+    expect(rowButton('POST 2')).toHaveFocus();
+  });
+
+  it('[TC-WEB-26] moves focus to the Lista heading after deleting the only row', async () => {
+    await confirmDeleteOf('POST 1', [second], second);
+
+    expect(screen.getByRole('heading', { name: 'Lista' })).toHaveFocus();
+  });
+
+  it('[TC-WEB-26] moves focus to the next row when the post was already gone (404)', async () => {
+    const { client, user } = await renderLoadedApp([third, first, second]);
+    client.remove.mockRejectedValueOnce(new PostsClientError({ kind: 'notFound' }));
+
+    await user.click(rowButton('POST 3'));
+    await user.click(confirmButton());
+
+    expect(await screen.findByRole('status')).toHaveTextContent('El post ya no existía');
+    expect(rowButton('POST 2')).toHaveFocus();
+  });
+});
