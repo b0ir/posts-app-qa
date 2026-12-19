@@ -11,6 +11,9 @@ Requisito: Docker con Compose.
 ```bash
 git clone https://github.com/b0ir/posts-app-qa.git
 cd posts-app-qa
+```
+
+```bash
 docker compose up --build
 ```
 
