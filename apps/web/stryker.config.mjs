@@ -15,6 +15,9 @@ export default {
     '!src/test/**',
   ],
   coverageAnalysis: 'perTest',
+  // A mutant that makes a test hang (e.g. waiting for an element that never appears) is
+  // detected either way; a shorter grace period stops each one sooner.
+  timeoutMS: 2000,
   incremental: false,
   thresholds: { high: 90, low: 80, break: 80 },
   reporters: ['clear-text', 'progress', 'html', 'json'],
