@@ -27,6 +27,10 @@ export function postTextViolation(
   if (value.length === 0) {
     return `${property} must not be empty`;
   }
+  // PostgreSQL text types cannot store U+0000; without this rule the insert fails with a 500.
+  if (value.includes('\u0000')) {
+    return `${property} must not contain NUL characters`;
+  }
   if (codePointLength(value) > maxLength) {
     return `${property} must be at most ${String(maxLength)} characters`;
   }

@@ -230,6 +230,16 @@ describe('Posts API', () => {
         'name must be at most 100 characters',
       ],
       ['a whitespace-only name', { name: ' \t\n ', description: 'd' }, 'name must not be empty'],
+      [
+        'a NUL character, which PostgreSQL text cannot store',
+        { name: 'a\u0000b', description: 'd' },
+        'name must not contain NUL characters',
+      ],
+      [
+        'a NUL character in the description',
+        { name: 'n', description: '\u0000' },
+        'description must not contain NUL characters',
+      ],
     ])(
       '[TC-API-21] rejects %s with a 400, never a database error',
       async (_label, body, message) => {

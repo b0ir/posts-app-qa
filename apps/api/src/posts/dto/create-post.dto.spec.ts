@@ -91,6 +91,7 @@ describe('CreatePostDto', () => {
         ['name must be a string', 'description must be a string'],
       ],
       [{ name: 'n', description: 'd', id: 3 }, ['property id should not exist']],
+      [{ name: 'a\u0000', description: 'd' }, ['name must not contain NUL characters']],
     ])('rejects %j with one message per violated rule', async (body, messages) => {
       expect(await validate(body)).toEqual(messages);
     });

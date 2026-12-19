@@ -38,11 +38,11 @@ Los posts se guardan en PostgreSQL mediante migraciones de Prisma.
 
 ### REQ-05 Validación (API y web)
 
-| Campo         | Regla                                                                    |
-| ------------- | ------------------------------------------------------------------------ |
-| `name`        | cadena obligatoria; tras recortar espacios, entre 1 y 100 caracteres     |
-| `description` | cadena obligatoria; tras recortar espacios, entre 1 y 500 caracteres     |
-| cuerpo        | se rechazan las propiedades desconocidas y los valores que no son cadena |
+| Campo         | Regla                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------- |
+| `name`        | cadena obligatoria; tras recortar espacios, entre 1 y 100 caracteres; sin caracteres NUL (U+0000) |
+| `description` | cadena obligatoria; tras recortar espacios, entre 1 y 500 caracteres; sin caracteres NUL (U+0000) |
+| cuerpo        | se rechazan las propiedades desconocidas y los valores que no son cadena                          |
 
 - **AC1 (API):** Cualquier violación responde 400 con una entrada en `message` por cada regla violada; no se guarda nada.
 - **AC2 (web):** Las mismas reglas se revisan antes de enviar; las violaciones muestran un mensaje en línea junto al campo y no se envía ninguna solicitud.
@@ -157,7 +157,7 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 | TC-API-04 | REQ-04         | Unitaria    | Eliminar devuelve el post eliminado; un registro inexistente (P2025) se convierte en 404; otros errores se propagan sin cambios                                                                                            | `apps/api/src/posts/posts.service.spec.ts`         |
 | TC-API-05 | REQ-04         | Unitaria    | El pipe de `id` acepta solo enteros canónicos entre 1 y 2147483647 y rechaza `abc`, `1.5`, `0`, `-1`, `2147483648`, `01`, `0x10` y `1e3`                                                                                   | `apps/api/src/posts/post-id.pipe.spec.ts`          |
 | TC-API-06 | REQ-05         | Unitaria    | Límites en puntos de código: 1/100 y 1/500 se aceptan, 0/101 y 0/501 se rechazan; un nombre de 100 puntos de código que termina en emoji se acepta; 101 puntos de código con U+FE0F se rechazan; tildes y emoji se aceptan | `apps/api/src/posts/dto/create-post.dto.spec.ts`   |
-| TC-API-07 | REQ-02, REQ-05 | Unitaria    | Se recortan los espacios antes de validar; campos obligatorios, solo cadenas, sin propiedades desconocidas; un mensaje por regla violada                                                                                   | `apps/api/src/posts/dto/create-post.dto.spec.ts`   |
+| TC-API-07 | REQ-02, REQ-05 | Unitaria    | Se recortan los espacios antes de validar; campos obligatorios, solo cadenas, sin caracteres NUL, sin propiedades desconocidas; un mensaje por regla violada                                                               | `apps/api/src/posts/dto/create-post.dto.spec.ts`   |
 | TC-API-08 | REQ-04, REQ-05 | Unitaria    | Todo error responde con una sola forma `{ statusCode, error, message[] }`; un error inesperado responde 500 genérico sin filtrar detalles                                                                                  | `apps/api/src/common/api-exception.filter.spec.ts` |
 | TC-API-09 | REQ-01         | Integración | Las migraciones crean la tabla `posts` con columnas en snake_case (`created_at`) y los tipos esperados en una base de datos vacía                                                                                          | `apps/api/test/database.int-spec.ts`               |
 | TC-API-10 | REQ-01         | Integración | Un post creado sigue en `GET /api/posts` después de reiniciar la API                                                                                                                                                       | `apps/api/test/database.int-spec.ts`               |
@@ -171,7 +171,7 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 | TC-API-18 | REQ-04         | Integración | Un `id` inexistente o ya eliminado responde 404 con el cuerpo de error                                                                                                                                                     | `apps/api/test/posts.int-spec.ts`                  |
 | TC-API-19 | REQ-04         | Integración | Un `id` que no es un entero entre 1 y 2147483647 responde 400, nunca 500, y no borra nada                                                                                                                                  | `apps/api/test/posts.int-spec.ts`                  |
 | TC-API-20 | REQ-05         | Integración | Cada violación responde 400 con un mensaje por regla violada y no guarda nada; un JSON mal formado también responde 400                                                                                                    | `apps/api/test/posts.int-spec.ts`                  |
-| TC-API-21 | REQ-05         | Integración | Límites exactos sobre HTTP: 100/500 y 100 puntos de código con emoji se guardan tal cual; 101/501, U+FE0F y solo espacios responden 400, nunca un error de base de datos                                                   | `apps/api/test/posts.int-spec.ts`                  |
+| TC-API-21 | REQ-05         | Integración | Límites exactos sobre HTTP: 100/500 y 100 puntos de código con emoji se guardan tal cual; 101/501, U+FE0F, solo espacios y caracteres NUL responden 400, nunca un error de base de datos                                   | `apps/api/test/posts.int-spec.ts`                  |
 | TC-API-22 | REQ-06         | Integración | Toda clave JSON de toda respuesta (éxito y error) está en camelCase                                                                                                                                                        | `apps/api/test/contract.int-spec.ts`               |
 | TC-API-23 | REQ-06         | Integración | La respuesta real coincide con `contract/post.json`: mismas claves y mismos tipos de valor                                                                                                                                 | `apps/api/test/contract.int-spec.ts`               |
 

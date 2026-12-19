@@ -15,6 +15,7 @@ describe('postTextViolation', () => {
     [null, 'name is required'],
     [7, 'name must be a string'],
     ['', 'name must not be empty'],
+    ['a\u0000b', 'name must not contain NUL characters'],
     ['abcd', 'name must be at most 3 characters'],
   ])('reports %j as %j', (value, message) => {
     expect(postTextViolation(value, 'name', 3)).toBe(message);
