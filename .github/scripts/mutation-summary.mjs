@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 const DETECTED = new Set(['Killed', 'Timeout']);
 const EXCLUDED = new Set(['CompileError', 'RuntimeError', 'Ignored']);
 
-const workspaces = ['apps/api'];
+const workspaces = ['apps/api', 'apps/web'];
 const rows = workspaces.map((workspace) => {
   const path = `${workspace}/reports/mutation/mutation.json`;
   if (!existsSync(path)) {

@@ -1,4 +1,4 @@
-# posts-app-qa
+# Posts App
 
 [![CI](https://github.com/b0ir/posts-app-qa/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/b0ir/posts-app-qa/actions/workflows/ci.yml)
 
@@ -24,30 +24,30 @@ Las variables de Compose tienen valores por defecto; para cambiarlos, copiar `.e
 
 ## Desarrollo local
 
-Requisito: Node.js 26 (ver `.nvmrc`).
+Requisito: Node.js 26.
 
 ```bash
 npm ci
 npx playwright install chromium
 ```
 
-| Script                     | Qué hace                                                                     |
-| -------------------------- | ---------------------------------------------------------------------------- |
-| `npm run lint`             | ESLint en todo el monorepo                                                   |
-| `npm run format`           | Formatea con Prettier                                                        |
-| `npm run format:check`     | Verifica el formato                                                          |
-| `npm run typecheck`        | `tsc --noEmit` en cada workspace                                             |
-| `npm test`                 | Pruebas unitarias (API, web y script de trazabilidad)                        |
-| `npm run test:coverage`    | Pruebas unitarias con cobertura (mínimo 90% de líneas y ramas por workspace) |
-| `npm run test:integration` | Pruebas de integración de la API contra PostgreSQL                           |
-| `npm run mutation`         | Pruebas de mutación con Stryker sobre la API (falla con un puntaje bajo 80%) |
-| `npm run e2e`              | Pruebas E2E con Playwright contra `http://localhost:8080`                    |
-| `npm run traceability`     | Cruza `docs/TEST-PLAN.md` con los IDs citados en las pruebas                 |
-| `npm run check`            | lint + format:check + typecheck + test:coverage                              |
+| Script                     | Qué hace                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| `npm run check`            | lint + format:check + typecheck + test:coverage                                       |
+| `npm run lint`             | ESLint en todo el repositorio                                                         |
+| `npm run format:check`     | Verifica el formato                                                                   |
+| `npm run typecheck`        | Revisa los tipos de TypeScript de cada workspace, sin generar archivos                |
+| `npm run test:coverage`    | Pruebas unitarias con cobertura (mínimo 90% de líneas y ramas por workspace)          |
+| `npm run format`           | Formatea con Prettier                                                                 |
+| `npm test`                 | Pruebas unitarias (API, web y script de trazabilidad)                                 |
+| `npm run test:integration` | Pruebas de integración de la API contra PostgreSQL                                    |
+| `npm run traceability`     | Cruza `docs/TEST-PLAN.md` con los IDs citados en las pruebas                          |
+| `npm run mutation`         | Pruebas de mutación con Stryker sobre la API y la web (falla con un puntaje bajo 80%) |
+| `npm run e2e`              | Pruebas E2E con Playwright contra `http://localhost:8080`                             |
 
 `npm run e2e` necesita el stack levantado con `docker compose up --build`.
 
-`npm run mutation` deja el reporte HTML en `apps/api/reports/mutation/index.html`; en CI, el puntaje se muestra en la página de la ejecución y el reporte se descarga como artefacto `mutation-report`.
+`npm run mutation` deja un reporte HTML por workspace en `apps/api/reports/mutation/index.html` y `apps/web/reports/mutation/index.html`; en CI, el puntaje se muestra en la página de la ejecución y el reporte se descarga como artefacto `mutation-report`.
 
 `npm run test:integration` necesita PostgreSQL en `127.0.0.1:5432` (`docker compose up -d db`); en cada ejecución borra y recrea la base `posts_test` y le aplica las migraciones, sin tocar la base `posts` de la aplicación.
 
@@ -58,7 +58,7 @@ Para correr la API fuera de Docker (`npm run dev --workspace apps/api`), definir
 | Carpeta              | Contenido                                   |
 | -------------------- | ------------------------------------------- |
 | `apps/api`           | API NestJS (prefijo `/api`)                 |
-| `apps/web`           | Frontend React + Vite                       |
+| `apps/web`           | Frontend React + Redux Toolkit + Vite       |
 | `e2e`                | Pruebas E2E con Playwright                  |
 | `tools/traceability` | Script de trazabilidad requisitos ↔ pruebas |
 | `docs`               | Plan de pruebas                             |

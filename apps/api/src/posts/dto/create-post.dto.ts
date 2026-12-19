@@ -23,7 +23,7 @@ export class CreatePostDto {
   @ApiProperty({
     minLength: 1,
     maxLength: DESCRIPTION_MAX_LENGTH,
-    example: 'Hola como estás',
+    example: 'Hola, ¿cómo estás?',
     description: 'Trimmed before validation',
   })
   @Transform(({ value }) => trimIfString(value))

@@ -12,6 +12,7 @@ module.exports = {
     '!src/main.tsx',
     '!src/**/*.test.{ts,tsx}',
     '!src/**/*.d.ts',
+    '!src/test/**',
   ],
   coverageReporters: ['text', 'text-summary', 'lcov', 'json-summary'],
   coverageThreshold: { global: { lines: 90, branches: 90 } },

@@ -26,13 +26,13 @@ describe('Posts API', () => {
       const before = Date.now();
       const response = await api()
         .post('/api/posts')
-        .send({ name: 'POST 1', description: 'Hola como estás' });
+        .send({ name: 'POST 1', description: 'Hola, ¿cómo estás?' });
 
       expect(response.status).toBe(201);
       expect(response.body).toEqual({
         id: expect.any(Number) as number,
         name: 'POST 1',
-        description: 'Hola como estás',
+        description: 'Hola, ¿cómo estás?',
         createdAt: expect.any(String) as string,
       });
       const body = response.body as { id: number; createdAt: string };
