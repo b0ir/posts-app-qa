@@ -36,8 +36,6 @@ The script fails on: a REQ with no case (unless listed as not implemented), a li
 
 ## Conventions
 
-- Branch per change with a conventional prefix (`feat/`, `fix/`, `test/`, `docs/`, `ci/`, `chore/`, `refactor/`); never commit to `main`; one-line conventional commits (`feat(web): …`); PRs are squash-merged.
-- UI copy, README and TEST-PLAN in Spanish; code, identifiers, commits and PRs in English. camelCase everywhere in JS/TS and JSON (enforced by lint); snake_case only for database columns, mapped with Prisma `@map`.
+- camelCase everywhere in JS/TS and JSON (enforced by lint); snake_case only for database columns, mapped with Prisma `@map`.
 - The list endpoint is called once per page load: create and delete update the store from the API response, filtering is a selector. Don't add refetches.
 - Client validation in `apps/web/src/posts/validatePost.ts` mirrors `apps/api/src/common/post-text.validator.ts` (trim, NUL, length in code points); change both together.
-- In Markdown, one line per paragraph; never document a command or file that does not exist yet.
