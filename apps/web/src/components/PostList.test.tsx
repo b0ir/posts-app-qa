@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { Post } from '../posts/post';
 import { PostsClientError } from '../posts/postsClient';
 import { makePost } from '../test/fakes';
@@ -36,6 +37,20 @@ describe('PostList delete', () => {
     expect(dialog()).toHaveAccessibleName('¿Eliminar el post «POST 1»?');
     expect(within(dialog()).getByRole('button', { name: 'Cancelar' })).toHaveFocus();
     expect(confirmButton()).toBeEnabled();
+  });
+
+  it('[TC-WEB-20] keeps focus on Cancelar when opened again, also without StrictMode', async () => {
+    renderApp([first, second], { strictMode: false });
+    await screen.findByRole('table');
+    const user = userEvent.setup();
+
+    await user.click(rowButton('POST 1'));
+    expect(within(dialog()).getByRole('button', { name: 'Cancelar' })).toHaveFocus();
+    await user.click(within(dialog()).getByRole('button', { name: 'Cancelar' }));
+    expect(rowButton('POST 1')).toHaveFocus();
+
+    await user.click(rowButton('POST 2'));
+    expect(within(dialog()).getByRole('button', { name: 'Cancelar' })).toHaveFocus();
   });
 
   it('[TC-WEB-20] closes on Cancelar with no request and returns focus to the row button', async () => {

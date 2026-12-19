@@ -22,16 +22,12 @@ export function PostList() {
   const visiblePosts = useAppSelector(selectVisiblePosts);
   const [confirming, setConfirming] = useState<Post | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const shouldRestoreFocus = useRef(false);
 
   // Runs after the commit that removed the dialog, when the row buttons are enabled again.
   // After a successful delete the row's button is gone, so focus is left where it is.
   useEffect(() => {
-    if (confirming === null && shouldRestoreFocus.current) {
-      shouldRestoreFocus.current = false;
-      if (triggerRef.current?.isConnected) {
-        triggerRef.current.focus();
-      }
+    if (confirming === null && triggerRef.current?.isConnected) {
+      triggerRef.current.focus();
     }
   }, [confirming]);
 
@@ -41,7 +37,6 @@ export function PostList() {
   }
 
   function closeDialog() {
-    shouldRestoreFocus.current = true;
     setConfirming(null);
   }
 
@@ -68,13 +63,7 @@ export function PostList() {
   return (
     <>
       {notice && (
-        <div
-          role={notice === 'deleteFailed' ? 'alert' : 'status'}
-          className={[
-            styles.notice,
-            notice === 'deleteFailed' ? styles.noticeError : styles.noticeInfo,
-          ].join(' ')}
-        >
+        <div role={notice === 'deleteFailed' ? 'alert' : 'status'} className={styles.notice}>
           <span>{NOTICE_COPY[notice]}</span>
           <button
             type="button"

@@ -17,12 +17,12 @@
   font-size: var(--text-sm);
 }
 
-.noticeError {
+.notice[role='alert'] {
   background: var(--color-danger-soft);
   color: var(--color-danger);
 }
 
-.noticeInfo {
+.notice[role='status'] {
   background: var(--color-accent-soft);
   color: var(--color-accent-hover);
 }

@@ -19,17 +19,16 @@ export function deferred<T>() {
 
 // The real App and store over a fake client, under StrictMode as in main.tsx.
 // `list` is what the list endpoint answers: posts, or a pending/failing promise.
-export function renderApp(list: Post[] | Promise<Post[]> = []) {
+export function renderApp(list: Post[] | Promise<Post[]> = [], { strictMode = true } = {}) {
   const client = fakePostsClient();
   client.list.mockReturnValue(Array.isArray(list) ? Promise.resolve(list) : list);
   const store = createAppStore(client);
   const user = userEvent.setup();
-  const view = render(
-    <StrictMode>
-      <Provider store={store}>
-        <App />
-      </Provider>
-    </StrictMode>,
+  const app = (
+    <Provider store={store}>
+      <App />
+    </Provider>
   );
+  const view = render(strictMode ? <StrictMode>{app}</StrictMode> : app);
   return { client, store, user, ...view };
 }
