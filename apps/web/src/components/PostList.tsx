@@ -59,7 +59,13 @@ export function PostList() {
   return (
     <>
       {notice && (
-        <div role={notice === 'deleteFailed' ? 'alert' : 'status'} className={styles.notice}>
+        <div
+          role={notice === 'deleteFailed' ? 'alert' : 'status'}
+          className={[
+            styles.notice,
+            notice === 'deleteFailed' ? styles.noticeError : styles.noticeInfo,
+          ].join(' ')}
+        >
           <span>{NOTICE_COPY[notice]}</span>
           <button
             type="button"

@@ -6,25 +6,14 @@ import { PostList } from './components/PostList';
 import { fetchPosts } from './posts/postsSlice';
 import { useAppDispatch } from './store';
 
-function Region({
-  number,
-  title,
-  children,
-}: {
-  number: string;
-  title: string;
-  children: ReactNode;
-}) {
+function Region({ title, children }: { title: string; children: ReactNode }) {
   const headingId = useId();
   return (
     <section className={styles.region} aria-labelledby={headingId}>
       <h2 id={headingId} className={styles.regionTitle}>
-        <span className={styles.regionNumber} aria-hidden="true">
-          {number}
-        </span>
         {title}
       </h2>
-      <div className={styles.regionBody}>{children}</div>
+      <div className={styles.panel}>{children}</div>
     </section>
   );
 }
@@ -45,13 +34,13 @@ export function App() {
       <header className={styles.masthead}>
         <h1 className={styles.title}>Posts</h1>
       </header>
-      <Region number="01" title="Filtro">
+      <Region title="Filtro">
         <PostFilter />
       </Region>
-      <Region number="02" title="Lista">
+      <Region title="Lista">
         <PostList />
       </Region>
-      <Region number="03" title="Formulario">
+      <Region title="Formulario">
         <PostForm />
       </Region>
     </main>

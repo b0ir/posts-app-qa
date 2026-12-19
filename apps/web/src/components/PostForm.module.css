@@ -1,7 +1,11 @@
+.form {
+  padding: var(--space-lg);
+}
+
 .fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: var(--space-lg);
+  gap: var(--space-md);
 }
 
 .field {
@@ -11,8 +15,9 @@
 .serverError {
   margin: var(--space-md) 0 0;
   padding: var(--space-sm) var(--space-md);
-  border-left: 3px solid var(--color-danger);
-  background: var(--color-paper-raised);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-soft);
+  font-size: var(--text-sm);
   color: var(--color-danger);
   overflow-wrap: anywhere;
 }
@@ -29,10 +34,14 @@
 .actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: var(--space-lg);
+  margin-top: var(--space-md);
 }
 
 @media (max-width: 40rem) {
+  .form {
+    padding: var(--space-md);
+  }
+
   .fields {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-md);
