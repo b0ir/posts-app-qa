@@ -100,7 +100,7 @@ describe('App', () => {
   it('[TC-WEB-13] shows "Aún no hay posts" when there are none', async () => {
     renderApp([]);
 
-    expect(await screen.findByText('Aún no hay posts')).toBeInTheDocument();
+    expect(await screen.findByText('Aún no hay posts')).toHaveAttribute('role', 'status');
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.queryByText(/Sin resultados/)).not.toBeInTheDocument();
   });

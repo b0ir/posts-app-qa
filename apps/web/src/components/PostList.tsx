@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Post } from '../posts/post';
 import { deletePost, noticeDismissed } from '../posts/postsSlice';
 import { selectVisiblePosts } from '../posts/selectors';
@@ -22,6 +22,18 @@ export function PostList() {
   const visiblePosts = useAppSelector(selectVisiblePosts);
   const [confirming, setConfirming] = useState<Post | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const shouldRestoreFocus = useRef(false);
+
+  // Runs after the commit that removed the dialog, when the row buttons are enabled again.
+  // After a successful delete the row's button is gone, so focus is left where it is.
+  useEffect(() => {
+    if (confirming === null && shouldRestoreFocus.current) {
+      shouldRestoreFocus.current = false;
+      if (triggerRef.current?.isConnected) {
+        triggerRef.current.focus();
+      }
+    }
+  }, [confirming]);
 
   function askToDelete(post: Post, trigger: HTMLButtonElement) {
     triggerRef.current = trigger;
@@ -29,11 +41,8 @@ export function PostList() {
   }
 
   function closeDialog() {
+    shouldRestoreFocus.current = true;
     setConfirming(null);
-    // The row's button is gone after a successful delete; otherwise focus goes back to it.
-    if (triggerRef.current?.isConnected) {
-      triggerRef.current.focus();
-    }
   }
 
   async function confirmDelete(post: Post) {
@@ -76,15 +85,23 @@ export function PostList() {
           </button>
         </div>
       )}
-      {!hasPosts && <p className={styles.state}>Aún no hay posts</p>}
+      {!hasPosts && (
+        <p role="status" className={styles.state}>
+          Aún no hay posts
+        </p>
+      )}
       {hasPosts && visiblePosts.length === 0 && (
-        <p className={styles.state}>Sin resultados para «{appliedFilter}»</p>
+        <p role="status" className={styles.state}>
+          Sin resultados para «{appliedFilter}»
+        </p>
       )}
       {visiblePosts.length > 0 && (
         <table className={styles.table}>
           <thead>
             <tr>
-              <th scope="col">Nombre</th>
+              <th scope="col" className={styles.name}>
+                Nombre
+              </th>
               <th scope="col">Descripción</th>
               <th scope="col" className={styles.actionColumn}>
                 Acción
@@ -101,6 +118,7 @@ export function PostList() {
                     type="button"
                     className={controls.dangerText}
                     aria-label={`Eliminar ${post.name}`}
+                    disabled={deletingId !== null}
                     onClick={(event) => {
                       askToDelete(post, event.currentTarget);
                     }}

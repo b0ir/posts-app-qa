@@ -63,7 +63,7 @@ describe('PostFilter', () => {
 
     await user.type(filterInput(), '  zzz {Enter}');
 
-    expect(screen.getByText('Sin resultados para «zzz»')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Sin resultados para «zzz»');
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 

@@ -100,6 +100,8 @@ describe('PostList delete', () => {
     expect(client.remove).toHaveBeenCalledWith(1);
     expect(confirmButton()).toBeDisabled();
     expect(within(dialog()).getByRole('button', { name: 'Cancelar' })).toBeDisabled();
+    // A dialog the browser closed on its own must not let a second delete start meanwhile.
+    expect(rowButton('POST 2')).toBeDisabled();
 
     const cancelEvent = new Event('cancel', { cancelable: true });
     fireEvent(dialog(), cancelEvent);
@@ -113,6 +115,7 @@ describe('PostList delete', () => {
     expect(screen.getByRole('cell', { name: 'POST 2' })).toBeInTheDocument();
     expect(screen.queryByRole('cell', { name: 'POST 1' })).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(rowButton('POST 2')).toBeEnabled();
   });
 
   it('[TC-WEB-22] keeps the row and shows "No se pudo eliminar el post" on a network or server error', async () => {
