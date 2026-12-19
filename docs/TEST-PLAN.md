@@ -50,7 +50,10 @@ Los posts se guardan en PostgreSQL mediante migraciones de Prisma.
 
 ### REQ-06 Contrato JSON
 
-- **AC1:** Un fixture versionado `contract/post.json` se contrasta con la respuesta real de la API (mismas claves y mismos tipos de valor) mediante una prueba de integración de la API, y se verifica en tipos del lado web con `satisfies Post` más una prueba del conjunto de claves. Cambiar un lado sin el otro hace fallar una prueba.
+El fixture versionado `contract/post.json` es la única definición compartida del post en JSON; cambiar un lado sin el otro hace fallar una prueba.
+
+- **AC1 (API):** la respuesta real de la API coincide con `contract/post.json`: mismas claves y mismos tipos de valor, verificado por una prueba de integración.
+- **AC2 (web):** `contract/post.json` cumple el tipo `Post` del cliente web (`satisfies Post`) y tiene exactamente sus claves, verificado por una prueba unitaria.
 
 **Interfaz web.** Idioma de la interfaz: español, con las etiquetas del wireframe. Disposición de arriba abajo: **Filtro** (campo `Filtro de Nombre` y `Buscar`), **Lista** (tabla `Nombre | Descripción | Acción`, con `Eliminar` por fila) y **Formulario** (`Nombre`, `Descripción`, `Crear`). Cada parte es un componente propio.
 
