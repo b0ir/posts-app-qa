@@ -44,8 +44,8 @@ Los posts se guardan en PostgreSQL mediante migraciones de Prisma.
 | `description` | cadena obligatoria; tras recortar espacios, entre 1 y 500 caracteres; sin caracteres NUL (U+0000) |
 | cuerpo        | se rechazan las propiedades desconocidas y los valores que no son cadena                          |
 
-- **AC1 (API):** Cualquier violación responde 400 con una entrada en `message` por cada regla violada; no se guarda nada.
-- **AC2 (web):** Las mismas reglas se revisan antes de enviar; las violaciones muestran un mensaje en línea junto al campo y no se envía ninguna solicitud.
+- **AC1 (API):** Si alguna regla no se cumple, responde 400 con una entrada en `message` por cada regla incumplida; no se guarda nada.
+- **AC2 (web):** Las mismas reglas se revisan antes de enviar; cada regla incumplida muestra un mensaje en línea junto al campo y no se envía ninguna solicitud.
 - **AC3:** Los límites se cumplen exactamente: 100/500 se aceptan, 101/501 se rechazan; se rechazan los valores con solo espacios; se aceptan tildes y emoji. La longitud se mide en puntos de código Unicode (`[...s].length` en la web, lo mismo en la API), igual que `varchar(n)` en Postgres; un nombre de 100 puntos de código que termina en emoji se acepta en ambos lados.
 
 ### REQ-06 Contrato JSON
@@ -84,7 +84,7 @@ El fixture versionado `contract/post.json` es la única definición compartida d
 - **AC2:** `Cancelar`, Esc o hacer clic en el fondo lo cierran sin enviar solicitud; el foco vuelve al botón `Eliminar` de la fila.
 - **AC3:** Al confirmar se envía un `DELETE`; el botón de confirmar se deshabilita mientras la solicitud está en curso; con 200 el diálogo se cierra y la fila se quita.
 - **AC4:** Ante un error de red o 5xx el diálogo se cierra, la fila permanece y se muestra "No se pudo eliminar el post".
-- **AC5:** Ante un 404 (ya eliminado en otro lugar) la fila se quita y se muestra "El post ya no existía".
+- **AC5:** Ante un error 404 (ya eliminado en otro lugar) la fila se quita y se muestra "El post ya no existía".
 
 ### REQ-11 Filtrar posts por nombre, de forma local
 
@@ -93,10 +93,11 @@ El fixture versionado `contract/post.json` es la única definición compartida d
 - **AC3:** Un término vacío o con solo espacios → se muestran todos los posts.
 - **AC4:** Sin coincidencias → "Sin resultados para «{term}»".
 - **AC5:** Filtrar no envía ninguna solicitud de red (es un selector de Redux sobre el store).
+- **AC6:** El campo de filtro admite hasta 100 puntos de código, el largo máximo de un nombre (un emoji cuenta como uno); lo que exceda se descarta al escribir o pegar.
 
 ### REQ-12 Accesibilidad
 
-- **AC1:** Un análisis con axe de la página (con posts y con el diálogo abierto) no reporta violaciones serias ni críticas.
+- **AC1:** Un análisis automático de accesibilidad con axe (la librería `@axe-core/playwright`, que revisa la página contra las reglas WCAG) sobre la página con posts y con el diálogo abierto no reporta problemas serios ni críticos.
 - **AC2:** Todos los campos tienen etiqueta; filtrar → crear → eliminar → confirmar se puede hacer solo con teclado (Tab/Enter/Esc), lo que demuestra una prueba E2E solo con teclado.
 
 ## Requisitos no funcionales
@@ -106,7 +107,7 @@ El fixture versionado `contract/post.json` es la única definición compartida d
 - **NFR-03 Compuertas de calidad (CI, todas bloqueantes, agregadas en un único job requerido `ci-passed`):** lint, formato, typecheck; cobertura de Jest ≥90% de líneas y de ramas por aplicación; puntaje de mutación de Stryker ≥80% sobre el alcance configurado; integración de la API contra Postgres real; smoke de Compose (dentro del job E2E); E2E con Playwright en Chromium, Firefox y WebKit; verificación de trazabilidad; gitleaks; `npm audit --audit-level=high`.
 - **NFR-04 Trazabilidad:** cada REQ tiene al menos una prueba automatizada cuyo título lleva un ID `[TC-…]` listado para ese REQ en `docs/TEST-PLAN.md`; un script hace fallar CI ante un REQ sin cobertura o un ID desconocido.
 - **NFR-05 Higiene de las pruebas:** sin `waitForTimeout`, sin aserciones que no puedan fallar, ninguna prueba depende de los datos o del orden de otra; las pruebas E2E crean sus propios datos con nombres únicos.
-- **NFR-06 Seguridad básica:** sin secretos en el repositorio; credenciales de la base de datos por variables de entorno; cuerpos de solicitud con lista blanca de propiedades; solo consultas parametrizadas (Prisma).
+- **NFR-06 Seguridad básica:** sin secretos en el repositorio; credenciales de la base de datos por variables de entorno; cuerpos de solicitud con lista blanca de propiedades; solo consultas parametrizadas (Prisma); la web muestra los datos como texto (React escapa la salida, sin HTML sin escapar) y la página se sirve con `Content-Security-Policy: default-src 'self'` y `X-Content-Type-Options: nosniff`.
 
 ## Estrategia de pruebas
 
@@ -156,9 +157,9 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 | TC-API-02 | REQ-02         | Unitaria    | El servicio guarda solo nombre y descripción y devuelve el post creado                                                                                                                                                                                                                      | `apps/api/src/posts/posts.service.spec.ts`                                      |
 | TC-API-03 | REQ-03         | Unitaria    | El listado pide todos los posts ordenados por `createdAt` y luego `id`, ambos descendentes                                                                                                                                                                                                  | `apps/api/src/posts/posts.service.spec.ts`                                      |
 | TC-API-04 | REQ-04         | Unitaria    | Eliminar devuelve el post eliminado; un registro inexistente (P2025) se convierte en 404; otros errores se propagan sin cambios                                                                                                                                                             | `apps/api/src/posts/posts.service.spec.ts`                                      |
-| TC-API-05 | REQ-04         | Unitaria    | El pipe de `id` acepta solo enteros canónicos entre 1 y 2147483647 y rechaza `abc`, `1.5`, `0`, `-1`, `2147483648`, `01`, `0x10` y `1e3`                                                                                                                                                    | `apps/api/src/posts/post-id.pipe.spec.ts`                                       |
+| TC-API-05 | REQ-04         | Unitaria    | La validación del parámetro `id` de la ruta acepta solo enteros canónicos entre 1 y 2147483647 y rechaza `abc`, `1.5`, `0`, `-1`, `2147483648`, `01`, `0x10` y `1e3`                                                                                                                        | `apps/api/src/posts/post-id.pipe.spec.ts`                                       |
 | TC-API-06 | REQ-05         | Unitaria    | Límites en puntos de código: 1/100 y 1/500 se aceptan, 0/101 y 0/501 se rechazan; un nombre de 100 puntos de código que termina en emoji se acepta; 101 puntos de código con U+FE0F se rechazan; tildes y emoji se aceptan                                                                  | `apps/api/src/posts/dto/create-post.dto.spec.ts`                                |
-| TC-API-07 | REQ-02, REQ-05 | Unitaria    | Se recortan los espacios antes de validar; campos obligatorios, solo cadenas, sin caracteres NUL, sin propiedades desconocidas; un mensaje por regla violada                                                                                                                                | `apps/api/src/posts/dto/create-post.dto.spec.ts`                                |
+| TC-API-07 | REQ-02, REQ-05 | Unitaria    | Se recortan los espacios antes de validar; campos obligatorios, solo cadenas, sin caracteres NUL, sin propiedades desconocidas; un mensaje por regla incumplida                                                                                                                             | `apps/api/src/posts/dto/create-post.dto.spec.ts`                                |
 | TC-API-08 | REQ-04, REQ-05 | Unitaria    | Todo error responde con una sola forma `{ statusCode, error, message[] }`; un error inesperado responde 500 genérico sin filtrar detalles                                                                                                                                                   | `apps/api/src/common/api-exception.filter.spec.ts`                              |
 | TC-API-09 | REQ-01         | Integración | Las migraciones crean la tabla `posts` con columnas en snake_case (`created_at`) y los tipos esperados en una base de datos vacía                                                                                                                                                           | `apps/api/test/database.int-spec.ts`                                            |
 | TC-API-10 | REQ-01         | Integración | Un post creado sigue en `GET /api/posts` después de reiniciar la API                                                                                                                                                                                                                        | `apps/api/test/database.int-spec.ts`                                            |
@@ -171,7 +172,7 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 | TC-API-17 | REQ-04         | Integración | `DELETE /api/posts/:id` responde 200 con el post eliminado, que deja de aparecer en el listado                                                                                                                                                                                              | `apps/api/test/posts.int-spec.ts`                                               |
 | TC-API-18 | REQ-04         | Integración | Un `id` inexistente o ya eliminado responde 404 con el cuerpo de error                                                                                                                                                                                                                      | `apps/api/test/posts.int-spec.ts`                                               |
 | TC-API-19 | REQ-04         | Integración | Un `id` que no es un entero entre 1 y 2147483647 responde 400, nunca 500, y no borra nada                                                                                                                                                                                                   | `apps/api/test/posts.int-spec.ts`                                               |
-| TC-API-20 | REQ-05         | Integración | Cada violación responde 400 con un mensaje por regla violada y no guarda nada; un JSON mal formado también responde 400                                                                                                                                                                     | `apps/api/test/posts.int-spec.ts`                                               |
+| TC-API-20 | REQ-05         | Integración | Cada regla incumplida responde 400 con su mensaje y no guarda nada; un JSON mal formado también responde 400                                                                                                                                                                                | `apps/api/test/posts.int-spec.ts`                                               |
 | TC-API-21 | REQ-05         | Integración | Límites exactos sobre HTTP: 100/500 y 100 puntos de código con emoji se guardan tal cual; 101/501, U+FE0F, solo espacios y caracteres NUL responden 400, nunca un error de base de datos                                                                                                    | `apps/api/test/posts.int-spec.ts`                                               |
 | TC-API-22 | REQ-06         | Integración | La respuesta real coincide con `contract/post.json`: mismas claves y mismos tipos de valor                                                                                                                                                                                                  | `apps/api/test/contract.int-spec.ts`                                            |
 | TC-WEB-01 | REQ-07         | Unitaria    | `fetchPosts` despachado dos veces en la misma carga llama una sola vez al cliente; tampoco se repite tras un listado exitoso o fallido                                                                                                                                                      | `apps/web/src/posts/postsSlice.test.ts`                                         |
@@ -185,24 +186,38 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 | TC-WEB-09 | REQ-05         | Unitaria    | Validación en el cliente con las mismas reglas que la API, en puntos de código: 100/500 se aceptan, 101/501 se rechazan, 100 con emoji se acepta, 100 + U+FE0F se rechaza; solo espacios y NUL se rechazan; tildes y emoji se aceptan; valores recortados y un mensaje en español por campo | `apps/web/src/posts/validatePost.test.ts`                                       |
 | TC-WEB-10 | REQ-08, REQ-10 | Unitaria    | El cliente HTTP usa el método, la URL y el cuerpo JSON correctos; un 400 trae los mensajes de la API (sin mensajes, queda como falla genérica), un 404 queda como inexistente y un 5xx, un error de red o un cuerpo que no es JSON quedan como falla genérica                               | `apps/web/src/posts/postsClient.test.ts`                                        |
 | TC-WEB-11 | REQ-06         | Unitaria    | `contract/post.json` cumple el tipo `Post` (`satisfies`) y tiene exactamente sus claves                                                                                                                                                                                                     | `apps/web/src/posts/contract.test.ts`                                           |
+| TC-WEB-12 | REQ-07         | Componente  | Bajo `<StrictMode>` la página llama una sola vez al listado; crear, eliminar y filtrar desde la interfaz no lo vuelven a llamar                                                                                                                                                             | `apps/web/src/App.test.tsx`                                                     |
+| TC-WEB-13 | REQ-09         | Componente  | Regiones Filtro, Lista y Formulario en el orden del wireframe; «Cargando posts…» mientras carga; una fila por post en el orden de la API bajo Nombre, Descripción y Acción; «Aún no hay posts»; el error de carga sin reintento                                                             | `apps/web/src/App.test.tsx`                                                     |
+| TC-WEB-14 | REQ-09         | Componente  | Un nombre o una descripción con HTML (`<img onerror=…>`) se muestra como texto y no crea elementos                                                                                                                                                                                          | `apps/web/src/App.test.tsx`                                                     |
+| TC-WEB-15 | REQ-05         | Componente  | Las reglas incumplidas (vacío, solo espacios, 101 caracteres, NUL) muestran el mensaje junto al campo, enfocan el primer campo inválido y no envían nada; el mensaje se borra al editar ese campo                                                                                           | `apps/web/src/components/PostForm.test.tsx`                                     |
+| TC-WEB-16 | REQ-08         | Componente  | `Crear` o Enter en un campo envían una solicitud con los valores recortados; el post devuelto queda primero y el formulario se vacía                                                                                                                                                        | `apps/web/src/components/PostForm.test.tsx`                                     |
+| TC-WEB-17 | REQ-08         | Componente  | `Crear` queda deshabilitado mientras la solicitud está en curso: un doble clic envía una sola solicitud                                                                                                                                                                                     | `apps/web/src/components/PostForm.test.tsx`                                     |
+| TC-WEB-18 | REQ-08         | Componente  | Un 400 muestra «El servidor rechazó el post:» con los mensajes del servidor; un error de red o 5xx muestra «No se pudo crear el post»; en ambos casos el formulario conserva sus valores                                                                                                    | `apps/web/src/components/PostForm.test.tsx`                                     |
+| TC-WEB-19 | REQ-08, REQ-11 | Componente  | Con un filtro aplicado, un post nuevo aparece solo si coincide con el filtro                                                                                                                                                                                                                | `apps/web/src/components/PostForm.test.tsx`                                     |
+| TC-WEB-20 | REQ-10         | Componente  | `Eliminar` abre un diálogo nombrado «¿Eliminar el post «{nombre}»?» con el foco en `Cancelar` (también al abrirlo de nuevo); `Cancelar`, Esc y un clic en el fondo lo cierran sin solicitud y devuelven el foco al botón de la fila                                                         | `apps/web/src/components/PostList.test.tsx`                                     |
+| TC-WEB-21 | REQ-10         | Componente  | Confirmar envía un solo `DELETE`; mientras está en curso quedan deshabilitados los botones del diálogo y los `Eliminar` de las filas; al terminar cierra el diálogo y quita la fila                                                                                                         | `apps/web/src/components/PostList.test.tsx`                                     |
+| TC-WEB-22 | REQ-10         | Componente  | Un error de red o 5xx cierra el diálogo, conserva la fila y muestra «No se pudo eliminar el post»; un 404 quita la fila y muestra «El post ya no existía»; el aviso se puede cerrar                                                                                                         | `apps/web/src/components/PostList.test.tsx`                                     |
+| TC-WEB-23 | REQ-11         | Componente  | El filtro se aplica con `Buscar` o Enter, no al escribir; ignora mayúsculas, tildes y espacios; un término vacío muestra todo; sin coincidencias anuncia «Sin resultados para «{término}»» como mensaje de estado; no envía solicitudes                                                     | `apps/web/src/components/PostFilter.test.tsx`                                   |
+| TC-WEB-24 | REQ-11         | Componente  | El campo de filtro corta en 100 puntos de código al pegar o escribir, sin partir un emoji, y acepta exactamente 100                                                                                                                                                                         | `apps/web/src/components/PostFilter.test.tsx`                                   |
+| TC-WEB-25 | REQ-05, REQ-11 | Unitaria    | El largo se cuenta en puntos de código (un emoji cuenta como uno) y el recorte a N puntos de código no parte un emoji                                                                                                                                                                       | `apps/web/src/posts/codePoints.test.ts`                                         |
 
 _Se completa a medida que se implementan los requisitos._
 
 ## Matriz de trazabilidad
 
-| REQ    | Casos de prueba                                                  |
-| ------ | ---------------------------------------------------------------- |
-| REQ-01 | TC-API-01, TC-API-09, TC-API-10, TC-API-11                       |
-| REQ-02 | TC-API-02, TC-API-07, TC-API-12, TC-API-13, TC-API-14            |
-| REQ-03 | TC-API-03, TC-API-15, TC-API-16                                  |
-| REQ-04 | TC-API-04, TC-API-05, TC-API-08, TC-API-17, TC-API-18, TC-API-19 |
-| REQ-05 | TC-API-06, TC-API-07, TC-API-08, TC-API-20, TC-API-21, TC-WEB-09 |
-| REQ-06 | TC-API-22, TC-WEB-11                                             |
-| REQ-07 | TC-WEB-01, TC-WEB-02                                             |
-| REQ-08 | TC-WEB-04, TC-WEB-05, TC-WEB-10                                  |
-| REQ-09 | TC-WEB-03                                                        |
-| REQ-10 | TC-WEB-06, TC-WEB-10                                             |
-| REQ-11 | TC-WEB-05, TC-WEB-07, TC-WEB-08                                  |
+| REQ    | Casos de prueba                                                                        |
+| ------ | -------------------------------------------------------------------------------------- |
+| REQ-01 | TC-API-01, TC-API-09, TC-API-10, TC-API-11                                             |
+| REQ-02 | TC-API-02, TC-API-07, TC-API-12, TC-API-13, TC-API-14                                  |
+| REQ-03 | TC-API-03, TC-API-15, TC-API-16                                                        |
+| REQ-04 | TC-API-04, TC-API-05, TC-API-08, TC-API-17, TC-API-18, TC-API-19                       |
+| REQ-05 | TC-API-06, TC-API-07, TC-API-08, TC-API-20, TC-API-21, TC-WEB-09, TC-WEB-15, TC-WEB-25 |
+| REQ-06 | TC-API-22, TC-WEB-11                                                                   |
+| REQ-07 | TC-WEB-01, TC-WEB-02, TC-WEB-12                                                        |
+| REQ-08 | TC-WEB-04, TC-WEB-05, TC-WEB-10, TC-WEB-16, TC-WEB-17, TC-WEB-18, TC-WEB-19            |
+| REQ-09 | TC-WEB-03, TC-WEB-13, TC-WEB-14                                                        |
+| REQ-10 | TC-WEB-06, TC-WEB-10, TC-WEB-20, TC-WEB-21, TC-WEB-22                                  |
+| REQ-11 | TC-WEB-05, TC-WEB-07, TC-WEB-08, TC-WEB-19, TC-WEB-23, TC-WEB-24, TC-WEB-25            |
 
 _Se completa a medida que se implementan los requisitos._
 

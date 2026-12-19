@@ -1,14 +1,28 @@
-:root {
-  --color-text: #1f2328;
-  --color-background: #f6f5f1;
-  --font-family-base: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --space-md: 1rem;
-  --space-lg: 2rem;
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: var(--font-family-base);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: 1.5;
   color: var(--color-text);
-  background: var(--color-background);
+  background: var(--color-page);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }

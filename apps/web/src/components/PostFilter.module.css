@@ -1,0 +1,21 @@
+.filter {
+  display: flex;
+  padding: var(--space-lg);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm) var(--space-md);
+}
+
+.field {
+  flex: 1 1 14rem;
+}
+
+@media (max-width: 40rem) {
+  .filter {
+    padding: var(--space-md);
+  }
+
+  .filter button {
+    width: 100%;
+  }
+}

@@ -14,9 +14,7 @@ export default {
     '!src/**/*.d.ts',
     '!src/test/**',
   ],
-  // RTK builds a slice's reducer once, on first use, so per-test coverage credits it to a
-  // single test. The whole web suite runs in about a second, so every mutant gets every test.
-  coverageAnalysis: 'all',
+  coverageAnalysis: 'perTest',
   incremental: false,
   thresholds: { high: 90, low: 80, break: 80 },
   reporters: ['clear-text', 'progress', 'html', 'json'],
