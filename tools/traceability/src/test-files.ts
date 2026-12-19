@@ -8,7 +8,7 @@ export interface TestFileRefs {
 }
 
 const TEST_FILE = /\.(spec|test|int-spec)\.tsx?$/;
-const SKIPPED_DIRS = new Set(['node_modules', 'dist', 'coverage', '.git']);
+const SKIPPED_DIRS = new Set(['node_modules', 'dist', 'coverage', '.git', '.stryker-tmp']);
 const TEST_CASE_REF = /\[(TC-[A-Z0-9]+-\d+)\]/g;
 const REQ_TAG = /@(REQ-\d{2})\b/g;
 

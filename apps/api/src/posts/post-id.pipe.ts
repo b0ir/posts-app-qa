@@ -13,9 +13,7 @@ export function readRouteParam(name: string, context: ExecutionContext): unknown
   return context.switchToHttp().getRequest<{ params: Record<string, string> }>().params[name];
 }
 
-// @Param() is not used for the id: the global ValidationPipe (transform: true) coerces a
-// number-typed @Param() with `+value` before any param pipe runs, which would turn "01",
-// "0x10" or "1e3" into valid ids. Custom decorators are left untouched by that pipe.
+// Not @Param(): the global ValidationPipe would first coerce "01", "0x10" or "1e3" into valid ids.
 export const RawParam = createParamDecorator(readRouteParam);
 
 @Injectable()

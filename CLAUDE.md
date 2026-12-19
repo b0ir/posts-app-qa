@@ -32,16 +32,17 @@ The script fails on: a REQ with no case (unless listed as not implemented), a li
 
 - Each new behaviour: break the code once and watch its test go red before trusting it.
 - No assertion that cannot fail, no fixed sleeps, no test depending on another's data or order.
+- Run Jest through the npm scripts (`npm test --workspace apps/api -- <pattern>`), not `npx jest`: they pass `--experimental-vm-modules`, which Jest needs to load NestJS 12's ESM-only packages.
 - Surviving mutants: add the missing test, or remove code that cannot change an outcome; disable a mutant only with a `// Stryker disable … : reason` comment when it is truly equivalent.
 
 ## E2E tests (`e2e/`)
 
-- They run against the running Compose stack in Chromium, Firefox and WebKit (`npx playwright install chromium firefox webkit` once). Rebuild with `docker compose up --build` first, or they test a stale image.
+- They run against the running Compose stack in Chromium, Firefox, WebKit and mobile Chrome (Pixel 7 emulation; `npx playwright install chromium firefox webkit` once). Rebuild with `docker compose up --build` first, or they test a stale image. Extra flags reach Playwright: `npm run e2e -- --project=chromium -g "TC-E2E-04"`.
 - Import `test` and `expect` from `e2e/support/fixtures.ts`, not from `@playwright/test`. Every test gets a unique `runId`; put it in every post name and assert only on rows carrying it, because tests run in parallel against a shared database. The `api` fixture deletes the test's posts afterwards; the database is never truncated.
 - Locate elements through `PostsPage` (`e2e/support/posts-page.ts`) by role and accessible name. No CSS selectors or test ids.
 - States that depend on the whole list (loading, empty, load error) and server failures are stubbed with `page.route`. Hold a response with `deferred()`, never with a timeout.
 - Count requests with the `postsRequests` fixture; the list endpoint must stay at one `GET` per page load.
-- Tag each `test.describe` (or test) with its `@REQ-nn`, in addition to the `[TC-E2E-nn]` ID in the title.
+- Tag each `test.describe` (or test) that proves a requirement with its `@REQ-nn`, in addition to the `[TC-E2E-nn]` ID in the title.
 
 ## Conventions
 

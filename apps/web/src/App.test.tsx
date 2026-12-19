@@ -37,7 +37,7 @@ describe('App', () => {
     expect(client.list).toHaveBeenCalledTimes(1);
   });
 
-  it('[TC-WEB-13] shows the Filtro, Lista and Formulario regions in wireframe order', async () => {
+  it('[TC-WEB-13] shows the Filtro, Lista and Formulario regions in that order', async () => {
     renderApp();
     await screen.findByText('Aún no hay posts');
 
