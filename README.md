@@ -86,13 +86,13 @@ El navegador habla solo con `web`, que sirve la aplicación y reenvía `/api` a 
 
 ## Estrategia de pruebas
 
-| Nivel                      | Herramienta                       | Qué prueba                                                                                                   | Pruebas                 |
-| -------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------- |
-| Unitaria de API            | Jest, módulo de testing de NestJS | Servicio, validación, filtro de errores, parámetro `id` y health, con Prisma simulado                        | 75                      |
-| Integración de API         | Jest + Supertest + PostgreSQL     | Endpoints sobre HTTP contra una base real: migraciones, orden, límites, errores y contrato JSON              | 44                      |
-| Unitaria y componentes web | Jest + React Testing Library      | Store, selectores, validación, cliente HTTP y componentes, incluida la carga única bajo StrictMode           | 92                      |
-| E2E                        | Playwright + axe                  | Flujos completos en el build de producción: conteo de solicitudes, estados, diálogo, teclado y accesibilidad | 21 × 3 navegadores = 63 |
-| Script de trazabilidad     | Jest                              | El parser del plan de pruebas y sus reglas                                                                   | 33                      |
+| Nivel                      | Herramienta                   | Qué prueba                                                                                                   | Pruebas                 |
+| -------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| Unitaria de API            | Jest                          | Servicio, validación, filtro de errores, parámetro `id` y health, con Prisma reemplazado por dobles          | 75                      |
+| Integración de API         | Jest + Supertest + PostgreSQL | Endpoints sobre HTTP contra una base real: migraciones, orden, límites, errores y contrato JSON              | 44                      |
+| Unitaria y componentes web | Jest + React Testing Library  | Store, selectores, validación, cliente HTTP y componentes, incluida la carga única bajo StrictMode           | 92                      |
+| E2E                        | Playwright + axe              | Flujos completos en el build de producción: conteo de solicitudes, estados, diálogo, teclado y accesibilidad | 21 × 3 navegadores = 63 |
+| Script de trazabilidad     | Jest                          | El parser del plan de pruebas y sus reglas                                                                   | 33                      |
 
 Cobertura: 100% de líneas y ramas en la API, la web y el script de trazabilidad. Mutación: 100% en la API (97 mutantes) y en la web (261 mutantes).
 

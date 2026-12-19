@@ -10,7 +10,7 @@ Crear, listar, eliminar y filtrar posts por nombre en el navegador, la API REST 
 
 - Funcionalidades que no existen: edición de posts, autenticación, paginación, búsqueda en el servidor, botón de reintento en la carga inicial y despliegue en vivo.
 - Pruebas que no se hacen: carga y rendimiento, pruebas de penetración, regresión visual y navegadores móviles.
-- El reinicio de la API (REQ-01 AC1) se prueba en integración (TC-API-10), no en E2E: allí se comprueba la persistencia recargando la página.
+- El reinicio de la API (REQ-01 AC1) se prueba en integración (TC-API-10), no en E2E, donde la persistencia se comprueba recargando la página (TC-E2E-01).
 
 ## Requisitos funcionales
 
@@ -118,12 +118,14 @@ El fixture versionado `contract/post.json` es la única definición compartida d
 
 | Nivel              | Herramienta                                                               | Cubre                                                                                                                                                                                                                            |
 | ------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unitaria de API    | Jest (módulo de testing de NestJS, Prisma simulado)                       | lógica del servicio, reglas de validación de DTO, filtro de excepciones, análisis del id                                                                                                                                         |
+| Unitaria de API    | Jest (clases instanciadas directamente, Prisma simulado)                  | lógica del servicio, reglas de validación de DTO, filtro de excepciones, análisis del id                                                                                                                                         |
 | Integración de API | Jest + Supertest + Postgres real                                          | REQ-01 a REQ-06 sobre HTTP, contra una base `posts_test` que se recrea y migra en cada ejecución y se trunca entre pruebas                                                                                                       |
 | Unitaria web       | Jest                                                                      | reducers de slices, thunks (guarda de carga única), selector y normalizador del filtro, validación en el cliente                                                                                                                 |
 | Componentes web    | Jest + React Testing Library                                              | comportamiento y estados de Form, Filter, List y ConfirmDialog (red simulada en el cliente de la API)                                                                                                                            |
 | E2E                | Playwright (POM) sobre el stack de Compose, en Chromium, Firefox y WebKit | REQ-01 y REQ-05 a REQ-12 de punta a punta: aserciones sobre el conteo de solicitudes, estados de carga, vacío y de error simulados, axe; cada prueba crea sus propios posts con un ID de ejecución único y los borra al terminar |
 | Mutación           | Stryker (runner de Jest)                                                  | API: todo el código propio salvo `main.ts` y los `*.module.ts`; web: todo el código propio salvo `main.tsx`; en ambos casos sobre las pruebas unitarias                                                                          |
+
+La pirámide se mantiene: la mayoría de las pruebas son unitarias y rápidas; integración y E2E cubren lo que solo se ve con la base de datos real o en el navegador.
 
 Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las pruebas de Playwright además llevan etiquetas `@REQ-nn`, y el título de cada prueba incluye su ID `[TC-…]`.
 
@@ -158,7 +160,7 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 - Unitarias de API: no hay datos persistidos; Prisma se reemplaza por un doble con `jest.fn()`.
 - Integración de API: la base `posts_test` se borra, se recrea y se migra al comienzo de cada ejecución, y la tabla `posts` se trunca antes de cada prueba. La base `posts` de la aplicación no se toca.
 - Web: los posts se arman con `makePost` y el store usa un cliente de API falso (`apps/web/src/test/fakes.ts`); no hay red.
-- E2E: cada prueba recibe un `runId` único (`E2E-xxxxxxxx`), lo pone en el nombre de cada post que crea por la API y solo revisa las filas que lo llevan; al terminar, el fixture `api` borra esos posts. La base nunca se trunca, así que los datos que ya existían quedan intactos. Los estados que dependen de la lista completa (cargando, vacía, error) y las fallas del servidor se simulan con `page.route`.
+- E2E: cada prueba recibe un `runId` único (`E2E-xxxxxxxx`), lo pone en el nombre de cada post que crea (por la API o desde la interfaz) y solo revisa las filas que lo llevan; al terminar, el fixture `api` borra esos posts. La base nunca se trunca, así que los datos que ya existían quedan intactos. Los estados que dependen de la lista completa (cargando, vacía, error) y las fallas del servidor se simulan con `page.route`.
 
 ## Criterios de entrada y salida
 
@@ -179,15 +181,15 @@ Para dar por terminado un cambio (lo que exige `ci-passed` en CI):
 
 ## Riesgos
 
-| Riesgo                                                               | Mitigación                                                                                                                 | Casos                           |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| StrictMode ejecuta los efectos dos veces y la lista se pide de nuevo | El thunk de carga tiene una condición que solo deja pasar la primera llamada; se cuenta en RTL y en el build de producción | TC-WEB-01, TC-WEB-12, TC-E2E-04 |
-| Las reglas de validación del cliente y de la API se desalinean       | Mismas reglas en los dos lados (longitud en puntos de código); el límite de 100 se prueba de punta a punta                 | TC-API-06, TC-WEB-09, TC-E2E-03 |
-| Un doble clic crea o elimina dos veces                               | Botón deshabilitado mientras la solicitud está en curso, y condición en el thunk                                           | TC-E2E-07, TC-E2E-13            |
-| La interfaz y la base de datos discrepan tras un error al eliminar   | Eliminación pesimista: la fila se quita solo con 200 o 404                                                                 | TC-E2E-14                       |
-| Pruebas E2E en paralelo sobre una base compartida se pisan           | `runId` por prueba, aserciones solo sobre filas propias y limpieza por la API                                              | Todas las E2E                   |
-| Pruebas que pasan aunque el código esté mal                          | Mutación con Stryker, mínimo 80%                                                                                           | —                               |
-| axe detecta solo una parte de los problemas de accesibilidad         | Prueba solo con teclado y manejo del foco tras eliminar                                                                    | TC-E2E-17, TC-E2E-18, TC-WEB-26 |
+| Riesgo                                                               | Mitigación                                                                                                                 | Casos                                      |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| StrictMode ejecuta los efectos dos veces y la lista se pide de nuevo | El thunk de carga tiene una condición que solo deja pasar la primera llamada; se cuenta en RTL y en el build de producción | TC-WEB-01, TC-WEB-12, TC-E2E-04            |
+| Las reglas de validación del cliente y de la API se desalinean       | Mismas reglas en los dos lados (longitud en puntos de código); el límite de 100 se prueba de punta a punta                 | TC-API-06, TC-WEB-09, TC-E2E-03            |
+| Un doble clic crea o elimina dos veces                               | Botón deshabilitado mientras la solicitud está en curso, y condición en el thunk                                           | TC-WEB-04, TC-WEB-06, TC-E2E-07, TC-E2E-13 |
+| La interfaz y la base de datos discrepan tras un error al eliminar   | Eliminación pesimista: la fila se quita solo con 200 o 404                                                                 | TC-E2E-14                                  |
+| Pruebas E2E en paralelo sobre una base compartida se pisan           | `runId` por prueba, aserciones solo sobre filas propias y limpieza por la API                                              | Todas las E2E                              |
+| Pruebas que pasan aunque el código esté mal                          | Mutación con Stryker, mínimo 80%                                                                                           | —                                          |
+| axe detecta solo una parte de los problemas de accesibilidad         | Prueba solo con teclado y manejo del foco tras eliminar                                                                    | TC-E2E-17, TC-E2E-18, TC-WEB-26            |
 
 ## Verificación de trazabilidad
 
@@ -203,12 +205,12 @@ Para dar por terminado un cambio (lo que exige `ci-passed` en CI):
 
 Precondiciones comunes a cada nivel; las propias de un caso van al comienzo de sus pasos.
 
-| Nivel                        | Precondiciones                                                                                                                                          |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unitaria (API)               | Módulo de testing de NestJS con Prisma simulado.                                                                                                        |
-| Integración (API)            | La aplicación Nest completa, configurada con `configureApp` como en `main.ts`, probada por HTTP con Supertest contra `posts_test`; tabla `posts` vacía. |
-| Unitaria y componentes (web) | Store real sobre un cliente falso; los componentes se renderizan dentro de `<StrictMode>`, como en `main.tsx`.                                          |
-| E2E                          | Stack de Compose levantado y un `runId` propio de la prueba.                                                                                            |
+| Nivel                        | Precondiciones                                                                                                                                                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unitaria (API)               | Clases instanciadas directamente; Prisma reemplazado por un doble con `jest.fn()`.                                                                                                                                            |
+| Integración (API)            | La aplicación Nest completa, configurada con `configureApp` como en `main.ts`, contra `posts_test`; tabla `posts` vacía. Las pruebas la llaman por HTTP con Supertest, salvo TC-API-09, que consulta el esquema directamente. |
+| Unitaria y componentes (web) | Funciones puras, o el store real sobre un cliente falso; el cliente HTTP, con `fetch` simulado. Los componentes se renderizan dentro de `<StrictMode>`, como en `main.tsx`, salvo que el caso diga lo contrario.              |
+| E2E                          | Stack de Compose levantado y un `runId` propio de la prueba.                                                                                                                                                                  |
 
 | ID        | REQ            | Nivel       | Pasos                                                                                                                                                                                                  | Resultado esperado                                                                                                                                                                                                                            | Archivo                                                                         |
 | --------- | -------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
