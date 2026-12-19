@@ -144,7 +144,8 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 - un requisito no tiene casos de prueba y no está en «No implementado aún», o está en esa lista pero ya tiene casos;
 - un caso de la tabla no es citado por ninguna prueba, se repite, o apunta a un requisito inexistente;
 - una prueba cita un `[TC-…]` que no está en la tabla o una etiqueta `@REQ-nn` que no existe;
-- una fila de la matriz no coincide con los casos de la tabla para ese requisito.
+- una fila de la matriz no coincide con los casos de la tabla para ese requisito, o un requisito tiene más de una fila;
+- un encabezado `### REQ-nn` se repite, o el documento no tiene ningún requisito.
 
 ## Casos de prueba
 

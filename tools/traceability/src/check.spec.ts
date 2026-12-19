@@ -10,6 +10,8 @@ function makePlan(overrides: Partial<TestPlan> = {}): TestPlan {
       ['TC-E2E-01', ['REQ-01', 'REQ-02']],
     ]),
     duplicateTestCases: [],
+    duplicateReqs: [],
+    duplicateMatrixRows: [],
     matrix: new Map([
       ['REQ-01', ['TC-API-01', 'TC-E2E-01']],
       ['REQ-02', ['TC-E2E-01']],
@@ -134,6 +136,30 @@ describe('checkTraceability', () => {
     ]);
   });
 
+  it('fails when the plan has no requirements at all', () => {
+    const plan = makePlan({ reqIds: [] });
+
+    expect(checkTraceability(plan, TEST_FILES)).toEqual([
+      'No requirements (### REQ-nn headings) found in the test plan',
+    ]);
+  });
+
+  it('fails on a duplicated requirement heading', () => {
+    const plan = makePlan({ duplicateReqs: ['REQ-02'] });
+
+    expect(checkTraceability(plan, TEST_FILES)).toEqual([
+      'REQ-02 heading appears more than once in the test plan',
+    ]);
+  });
+
+  it('fails on a duplicated matrix row', () => {
+    const plan = makePlan({ duplicateMatrixRows: ['REQ-01'] });
+
+    expect(checkTraceability(plan, TEST_FILES)).toEqual([
+      'REQ-01 has more than one row in the traceability matrix',
+    ]);
+  });
+
   it('fails when a matrix row is missing a test case', () => {
     const plan = makePlan({
       matrix: new Map([
@@ -190,6 +216,8 @@ describe('checkTraceability', () => {
       reqIds: ['REQ-01', 'REQ-02'],
       testCases: new Map(),
       duplicateTestCases: [],
+      duplicateReqs: [],
+      duplicateMatrixRows: [],
       matrix: new Map(),
       notImplemented: ['REQ-01', 'REQ-02'],
     };

@@ -10,6 +10,8 @@ const PLAN = `# Plan
 
 ### REQ-03 Tres
 
+### REQ-03 Tres otra vez
+
 ## Estrategia de pruebas
 
 | REQ | E2E |
@@ -28,6 +30,7 @@ const PLAN = `# Plan
 
 | REQ    | Casos de prueba      |
 | ------ | -------------------- |
+| REQ-01 | TC-API-01           |
 | REQ-01 | TC-API-01, TC-API-02 |
 
 ## No implementado aún
@@ -41,7 +44,15 @@ describe('parsePlan', () => {
   const plan = parsePlan(PLAN);
 
   it('reads requirement ids from the level-3 headings', () => {
-    expect(plan.reqIds).toEqual(['REQ-01', 'REQ-02', 'REQ-03']);
+    expect(plan.reqIds).toEqual(['REQ-01', 'REQ-02', 'REQ-03', 'REQ-03']);
+  });
+
+  it('records a requirement heading that appears twice', () => {
+    expect(plan.duplicateReqs).toEqual(['REQ-03']);
+  });
+
+  it('records a matrix row that appears twice, keeping the last one', () => {
+    expect(plan.duplicateMatrixRows).toEqual(['REQ-01']);
   });
 
   it('reads test cases with their comma-separated requirements', () => {

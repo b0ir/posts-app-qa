@@ -11,6 +11,10 @@ function sameIds(left: string[], right: string[]): boolean {
 }
 
 export function checkTraceability(plan: TestPlan, testFiles: TestFileRefs[]): string[] {
+  if (plan.reqIds.length === 0) {
+    return ['No requirements (### REQ-nn headings) found in the test plan'];
+  }
+
   const errors: string[] = [];
   const knownReqs = new Set(plan.reqIds);
   const notImplemented = new Set(plan.notImplemented);
@@ -34,6 +38,12 @@ export function checkTraceability(plan: TestPlan, testFiles: TestFileRefs[]): st
 
   for (const testCaseId of plan.duplicateTestCases) {
     errors.push(`${testCaseId} appears more than once in the test plan`);
+  }
+  for (const reqId of plan.duplicateReqs) {
+    errors.push(`${reqId} heading appears more than once in the test plan`);
+  }
+  for (const reqId of plan.duplicateMatrixRows) {
+    errors.push(`${reqId} has more than one row in the traceability matrix`);
   }
 
   for (const reqId of plan.reqIds) {

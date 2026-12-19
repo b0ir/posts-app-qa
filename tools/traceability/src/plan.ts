@@ -2,7 +2,9 @@ export interface TestPlan {
   reqIds: string[];
   testCases: Map<string, string[]>;
   duplicateTestCases: string[];
+  duplicateReqs: string[];
   matrix: Map<string, string[]>;
+  duplicateMatrixRows: string[];
   notImplemented: string[];
 }
 
@@ -34,7 +36,9 @@ export function parsePlan(markdown: string): TestPlan {
     reqIds: [],
     testCases: new Map(),
     duplicateTestCases: [],
+    duplicateReqs: [],
     matrix: new Map(),
+    duplicateMatrixRows: [],
     notImplemented: [],
   };
   let section = '';
@@ -48,6 +52,9 @@ export function parsePlan(markdown: string): TestPlan {
 
     const reqMatch = REQ_HEADING.exec(line);
     if (reqMatch?.[1]) {
+      if (plan.reqIds.includes(reqMatch[1])) {
+        plan.duplicateReqs.push(reqMatch[1]);
+      }
       plan.reqIds.push(reqMatch[1]);
       continue;
     }
@@ -72,6 +79,9 @@ export function parsePlan(markdown: string): TestPlan {
       }
       plan.testCases.set(first, splitIds(second));
     } else if (section === SECTIONS.matrix && first.startsWith('REQ-')) {
+      if (plan.matrix.has(first)) {
+        plan.duplicateMatrixRows.push(first);
+      }
       plan.matrix.set(first, splitIds(second));
     }
   }
