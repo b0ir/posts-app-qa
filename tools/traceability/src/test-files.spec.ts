@@ -38,6 +38,10 @@ describe('findTestFiles and collectRefs', () => {
     write('apps/web/src/c.test.tsx', "it('[TC-WEB-01] c', () => {});");
     write('apps/web/src/c.tsx', "export const label = '[TC-WEB-99]';");
     write('apps/web/node_modules/pkg/d.spec.ts', "it('[TC-WEB-98] d', () => {});");
+    write(
+      'apps/web/.stryker-tmp/sandbox-1/src/c.test.tsx',
+      "it('[TC-WEB-97] stale copy', () => {});",
+    );
     write('e2e/tests/e.spec.ts', "test('[TC-E2E-01] e', { tag: '@REQ-09' }, () => {});");
   });
 
@@ -45,7 +49,7 @@ describe('findTestFiles and collectRefs', () => {
     rmSync(root, { recursive: true, force: true });
   });
 
-  it('finds spec, int-spec and test files and skips node_modules and non-test files', () => {
+  it('finds spec, int-spec and test files and skips node_modules, Stryker sandboxes and non-test files', () => {
     const files = findTestFiles(join(root, 'apps')).map((path) => path.slice(root.length + 1));
 
     expect(files.sort()).toEqual([
