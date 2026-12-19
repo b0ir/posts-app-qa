@@ -13,16 +13,14 @@ interface JsonResponse {
   status(code: number): { json(body: unknown): void };
 }
 
-function toMessages(response: string | object, fallback: string): string[] {
-  const message =
-    typeof response === 'string' ? response : (response as { message?: unknown }).message;
-  if (typeof message === 'string') {
-    return [message];
-  }
+// Nest already copies a string response, or a string `message`, into exception.message;
+// only a list of messages (class-validator's) needs reading from the response itself.
+function toMessages(exception: HttpException): string[] {
+  const { message } = exception.getResponse() as { message?: unknown };
   if (Array.isArray(message) && message.every((item) => typeof item === 'string')) {
     return message;
   }
-  return [fallback];
+  return [exception.message];
 }
 
 export function toErrorBody(exception: unknown): ErrorBody {
@@ -34,11 +32,7 @@ export function toErrorBody(exception: unknown): ErrorBody {
     };
   }
   const statusCode = exception.getStatus();
-  return {
-    statusCode,
-    error: STATUS_CODES[statusCode] ?? 'Error',
-    message: toMessages(exception.getResponse(), exception.message),
-  };
+  return { statusCode, error: STATUS_CODES[statusCode] ?? 'Error', message: toMessages(exception) };
 }
 
 @Catch()
@@ -47,8 +41,13 @@ export class ApiExceptionFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const body = toErrorBody(exception);
-    if (!(exception instanceof HttpException)) {
-      this.logger.error(exception);
+    if (body.statusCode >= 500) {
+      // For a 5xx raised on purpose (e.g. health's 503) the useful detail is its cause.
+      this.logger.error(
+        exception instanceof HttpException && exception.cause !== undefined
+          ? exception.cause
+          : exception,
+      );
     }
     host.switchToHttp().getResponse<JsonResponse>().status(body.statusCode).json(body);
   }

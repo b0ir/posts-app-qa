@@ -31,6 +31,8 @@ describe('toErrorBody', () => {
       ['Http Exception'],
     ],
     [new HttpException({ message: [1, 2] }, 400), 400, 'Bad Request', ['Http Exception']],
+    [new HttpException({ message: ['ok', 2] }, 400), 400, 'Bad Request', ['Http Exception']],
+    [new HttpException({ message: 'custom message' }, 400), 400, 'Bad Request', ['custom message']],
     [new HttpException('teapot', 418), 418, "I'm a Teapot", ['teapot']],
     [new HttpException('unknown status', 499), 499, 'Error', ['unknown status']],
   ])('[TC-API-08] normalises %p to one error shape', (exception, statusCode, error, message) => {
@@ -69,15 +71,27 @@ describe('ApiExceptionFilter', () => {
     });
   });
 
-  it('logs unexpected errors and only those', () => {
+  it('logs server errors (the cause of a deliberate 5xx), never client errors', () => {
     const log = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const unexpected = new Error('boom');
+    const cause = new Error('connect ECONNREFUSED');
 
     new ApiExceptionFilter().catch(new NotFoundException(), hostCapturing().host);
     expect(log).not.toHaveBeenCalled();
 
     new ApiExceptionFilter().catch(unexpected, hostCapturing().host);
-    expect(log).toHaveBeenCalledWith(unexpected);
+    expect(log).toHaveBeenLastCalledWith(unexpected);
+
+    new ApiExceptionFilter().catch(
+      new ServiceUnavailableException('database unreachable', { cause }),
+      hostCapturing().host,
+    );
+    expect(log).toHaveBeenLastCalledWith(cause);
+
+    const withoutCause = new ServiceUnavailableException('database unreachable');
+    new ApiExceptionFilter().catch(withoutCause, hostCapturing().host);
+    expect(log).toHaveBeenLastCalledWith(withoutCause);
+    expect(log).toHaveBeenCalledTimes(3);
     log.mockRestore();
   });
 });
