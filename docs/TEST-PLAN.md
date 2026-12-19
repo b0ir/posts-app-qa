@@ -51,7 +51,6 @@ Los posts se guardan en PostgreSQL mediante migraciones de Prisma.
 ### REQ-06 Contrato JSON
 
 - **AC1:** Un fixture versionado `contract/post.json` se contrasta con la respuesta real de la API (mismas claves y mismos tipos de valor) mediante una prueba de integración de la API, y se verifica en tipos del lado web con `satisfies Post` más una prueba del conjunto de claves. Cambiar un lado sin el otro hace fallar una prueba.
-- **AC2:** Los identificadores de JS/TS son camelCase, lo que impone la regla de lint `@typescript-eslint/naming-convention` (el lint bloquea CI). Este criterio lo verifica el job de lint bloqueante de CI, no un caso de prueba.
 
 **Interfaz web.** Idioma de la interfaz: español, con las etiquetas del wireframe. Disposición de arriba abajo: **Filtro** (campo `Filtro de Nombre` y `Buscar`), **Lista** (tabla `Nombre | Descripción | Acción`, con `Eliminar` por fila) y **Formulario** (`Nombre`, `Descripción`, `Crear`). Cada parte es un componente propio.
 
