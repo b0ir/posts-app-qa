@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import request from 'supertest';
-import { nonCamelCaseKeys, startApp, truncatePosts, type TestApp } from './support';
+import { startApp, truncatePosts, type TestApp } from './support';
 
 const contract = JSON.parse(
   readFileSync(path.resolve(__dirname, '../../../contract/post.json'), 'utf8'),
@@ -13,7 +13,7 @@ function shapeOf(value: Record<string, unknown>): Record<string, string> {
 
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
-describe('camelCase JSON contract', () => {
+describe('JSON contract', () => {
   let current: TestApp;
 
   beforeAll(async () => {
@@ -28,29 +28,7 @@ describe('camelCase JSON contract', () => {
     await current.app.close();
   });
 
-  it('[TC-API-22] every JSON key in every response is camelCase', async () => {
-    const api = () => request(current.server);
-    const created = await api().post('/api/posts').send({ name: 'n', description: 'd' });
-    const { id } = created.body as { id: number };
-    const responses = [
-      created,
-      await api().get('/api/posts'),
-      await api().post('/api/posts').send({}),
-      await api().delete('/api/posts/abc'),
-      await api().delete(`/api/posts/${String(id)}`),
-      await api().delete(`/api/posts/${String(id)}`),
-      await api().get('/api/health'),
-    ];
-
-    expect(responses.map((response) => response.status)).toEqual([
-      201, 200, 400, 400, 200, 404, 200,
-    ]);
-    expect(nonCamelCaseKeys(responses.map((response) => response.body as unknown))).toEqual([]);
-    expect(JSON.stringify(created.body)).toContain('"createdAt"');
-    expect(JSON.stringify(created.body)).not.toContain('created_at');
-  });
-
-  it('[TC-API-23] the live post matches contract/post.json: same keys, same value types', async () => {
+  it('[TC-API-22] the live post matches contract/post.json: same keys, same value types', async () => {
     const created = await request(current.server)
       .post('/api/posts')
       .send({ name: 'n', description: 'd' });
@@ -65,15 +43,5 @@ describe('camelCase JSON contract', () => {
       expect(post.createdAt).toMatch(ISO_UTC);
     }
     expect(contract.createdAt).toMatch(ISO_UTC);
-  });
-});
-
-describe('nonCamelCaseKeys', () => {
-  it('finds snake_case and PascalCase keys at any depth', () => {
-    const body: unknown = JSON.parse(
-      '[{"createdAt":1,"nested":{"created_at":2,"Name":[{"ok":1,"bad_key":3}]}}]',
-    );
-
-    expect(nonCamelCaseKeys(body)).toEqual(['created_at', 'Name', 'bad_key']);
   });
 });

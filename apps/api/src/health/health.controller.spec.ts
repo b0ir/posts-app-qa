@@ -14,11 +14,13 @@ describe('HealthController', () => {
     expect(queryRaw).toHaveBeenCalledTimes(1);
     expect((queryRaw.mock.calls[0] as [TemplateStringsArray])[0].join('')).toBe('SELECT 1');
 
-    const failing = controllerWith(jest.fn().mockRejectedValue(new Error('connect ECONNREFUSED')));
+    const cause = new Error('connect ECONNREFUSED');
+    const failing = controllerWith(jest.fn().mockRejectedValue(cause));
     await expect(failing.check()).rejects.toThrow(ServiceUnavailableException);
     await expect(failing.check()).rejects.toMatchObject({
       status: 503,
       message: 'database unreachable',
+      cause,
     });
   });
 });

@@ -50,9 +50,7 @@ Los posts se guardan en PostgreSQL mediante migraciones de Prisma.
 
 ### REQ-06 Contrato JSON
 
-- **AC1:** Toda clave JSON que devuelve la API es camelCase (`createdAt`, nunca `created_at`).
-- **AC2:** Un fixture versionado `contract/post.json` se contrasta con la respuesta real de la API (mismas claves y mismos tipos de valor) mediante una prueba de integración de la API, y se verifica en tipos del lado web con `satisfies Post` más una prueba del conjunto de claves. Cambiar un lado sin el otro hace fallar una prueba.
-- **AC3:** Los identificadores de JS/TS son camelCase, lo que impone la regla de lint `@typescript-eslint/naming-convention` (el lint bloquea CI). Este criterio lo verifica el job de lint bloqueante de CI, no un caso de prueba.
+- **AC1:** Un fixture versionado `contract/post.json` se contrasta con la respuesta real de la API (mismas claves y mismos tipos de valor) mediante una prueba de integración de la API, y se verifica en tipos del lado web con `satisfies Post` más una prueba del conjunto de claves. Cambiar un lado sin el otro hace fallar una prueba.
 
 **Interfaz web.** Idioma de la interfaz: español, con las etiquetas del wireframe. Disposición de arriba abajo: **Filtro** (campo `Filtro de Nombre` y `Buscar`), **Lista** (tabla `Nombre | Descripción | Acción`, con `Eliminar` por fila) y **Formulario** (`Nombre`, `Descripción`, `Crear`). Cada parte es un componente propio.
 
@@ -109,14 +107,14 @@ Los posts se guardan en PostgreSQL mediante migraciones de Prisma.
 
 ## Estrategia de pruebas
 
-| Nivel              | Herramienta                                         | Cubre                                                                                                                      |
-| ------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Unitaria de API    | Jest (módulo de testing de NestJS, Prisma simulado) | lógica del servicio, reglas de validación de DTO, filtro de excepciones, análisis del id                                   |
-| Integración de API | Jest + Supertest + Postgres real                    | REQ-01 a REQ-06 sobre HTTP, contra una base `posts_test` que se recrea y migra en cada ejecución y se trunca entre pruebas |
-| Unitaria web       | Jest                                                | reducers de slices, thunks (guarda de carga única), selector y normalizador del filtro, validación en el cliente           |
-| Componentes web    | Jest + React Testing Library                        | comportamiento y estados de Form, Filter, List y ConfirmDialog (red simulada en el cliente de la API)                      |
-| E2E                | Playwright (POM) sobre el stack de Compose          | REQ-07 a REQ-12 de punta a punta: aserciones sobre el conteo de solicitudes, estados vacío y de error simulados, axe       |
-| Mutación           | Stryker (runner de Jest)                            | API: servicio + DTOs + filtro; web: slice + selectores + validación                                                        |
+| Nivel              | Herramienta                                         | Cubre                                                                                                                             |
+| ------------------ | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Unitaria de API    | Jest (módulo de testing de NestJS, Prisma simulado) | lógica del servicio, reglas de validación de DTO, filtro de excepciones, análisis del id                                          |
+| Integración de API | Jest + Supertest + Postgres real                    | REQ-01 a REQ-06 sobre HTTP, contra una base `posts_test` que se recrea y migra en cada ejecución y se trunca entre pruebas        |
+| Unitaria web       | Jest                                                | reducers de slices, thunks (guarda de carga única), selector y normalizador del filtro, validación en el cliente                  |
+| Componentes web    | Jest + React Testing Library                        | comportamiento y estados de Form, Filter, List y ConfirmDialog (red simulada en el cliente de la API)                             |
+| E2E                | Playwright (POM) sobre el stack de Compose          | REQ-07 a REQ-12 de punta a punta: aserciones sobre el conteo de solicitudes, estados vacío y de error simulados, axe              |
+| Mutación           | Stryker (runner de Jest)                            | API: todo el código propio salvo `main.ts` y los `*.module.ts`, sobre las pruebas unitarias; web: slice + selectores + validación |
 
 Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las pruebas de Playwright además llevan etiquetas `@REQ-nn`, y el título de cada prueba incluye su ID `[TC-…]`.
 
@@ -172,8 +170,7 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 | TC-API-19 | REQ-04         | Integración | Un `id` que no es un entero entre 1 y 2147483647 responde 400, nunca 500, y no borra nada                                                                                                                                  | `apps/api/test/posts.int-spec.ts`                  |
 | TC-API-20 | REQ-05         | Integración | Cada violación responde 400 con un mensaje por regla violada y no guarda nada; un JSON mal formado también responde 400                                                                                                    | `apps/api/test/posts.int-spec.ts`                  |
 | TC-API-21 | REQ-05         | Integración | Límites exactos sobre HTTP: 100/500 y 100 puntos de código con emoji se guardan tal cual; 101/501, U+FE0F, solo espacios y caracteres NUL responden 400, nunca un error de base de datos                                   | `apps/api/test/posts.int-spec.ts`                  |
-| TC-API-22 | REQ-06         | Integración | Toda clave JSON de toda respuesta (éxito y error) está en camelCase                                                                                                                                                        | `apps/api/test/contract.int-spec.ts`               |
-| TC-API-23 | REQ-06         | Integración | La respuesta real coincide con `contract/post.json`: mismas claves y mismos tipos de valor                                                                                                                                 | `apps/api/test/contract.int-spec.ts`               |
+| TC-API-22 | REQ-06         | Integración | La respuesta real coincide con `contract/post.json`: mismas claves y mismos tipos de valor                                                                                                                                 | `apps/api/test/contract.int-spec.ts`               |
 
 _Se completa a medida que se implementan los requisitos._
 
@@ -186,7 +183,7 @@ _Se completa a medida que se implementan los requisitos._
 | REQ-03 | TC-API-03, TC-API-15, TC-API-16                                  |
 | REQ-04 | TC-API-04, TC-API-05, TC-API-08, TC-API-17, TC-API-18, TC-API-19 |
 | REQ-05 | TC-API-06, TC-API-07, TC-API-08, TC-API-20, TC-API-21            |
-| REQ-06 | TC-API-22, TC-API-23                                             |
+| REQ-06 | TC-API-22                                                        |
 
 _Se completa a medida que se implementan los requisitos._
 

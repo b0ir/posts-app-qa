@@ -95,6 +95,33 @@ jobs:
       - name: Run the integration tests
         run: npm run test:integration
 
+  mutation:
+    name: Mutation testing
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run Stryker
+        run: npm run mutation
+      - name: Write the mutation score summary
+        if: always()
+        run: node .github/scripts/mutation-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the mutation report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-report
+          path: apps/*/reports/mutation/
+          if-no-files-found: error
+
   e2e:
     name: Compose smoke and E2E
     runs-on: ubuntu-latest
@@ -173,7 +200,7 @@ jobs:
   ci-passed:
     name: ci-passed
     if: always()
-    needs: [quality, unit, integration, e2e, security, traceability]
+    needs: [quality, unit, integration, mutation, e2e, security, traceability]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

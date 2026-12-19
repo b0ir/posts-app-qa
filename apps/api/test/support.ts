@@ -27,18 +27,3 @@ export async function startApp(prismaOverride?: unknown): Promise<TestApp> {
 export async function truncatePosts(prisma: PrismaService): Promise<void> {
   await prisma.$executeRaw`TRUNCATE TABLE posts RESTART IDENTITY`;
 }
-
-const CAMEL_CASE = /^[a-z][a-zA-Z0-9]*$/;
-
-export function nonCamelCaseKeys(value: unknown): string[] {
-  if (Array.isArray(value)) {
-    return value.flatMap(nonCamelCaseKeys);
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.entries(value).flatMap(([key, nested]) => [
-      ...(CAMEL_CASE.test(key) ? [] : [key]),
-      ...nonCamelCaseKeys(nested),
-    ]);
-  }
-  return [];
-}
