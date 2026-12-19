@@ -5,7 +5,7 @@
 [![mutación ≥80%](https://img.shields.io/badge/mutaci%C3%B3n-%E2%89%A580%25-brightgreen)](#calidad)
 [![E2E Chromium | Firefox | WebKit | móvil](https://img.shields.io/badge/E2E-Chromium%20%7C%20Firefox%20%7C%20WebKit%20%7C%20m%C3%B3vil-blue)](#estrategia-de-pruebas)
 
-Aplicación de Posts (nombre y descripción) con React, NestJS y PostgreSQL, construida con foco en pruebas automatizadas. Se pueden crear, listar, eliminar y filtrar posts por nombre.
+Aplicación de Posts (nombre y descripción) con React, NestJS y PostgreSQL, construida con foco en pruebas automatizadas. Permite crear, listar, eliminar y filtrar posts por nombre.
 
 El plan de pruebas (requisitos, criterios de aceptación, casos de prueba y matriz de trazabilidad) está en [`docs/TEST-PLAN.md`](docs/TEST-PLAN.md).
 
@@ -20,7 +20,7 @@ El plan de pruebas (requisitos, criterios de aceptación, casos de prueba y matr
 | Web            | React 19, Redux Toolkit 2, Vite 8, CSS Modules                              |
 | API            | NestJS 12, Prisma 7, Swagger (OpenAPI)                                      |
 | Base de datos  | PostgreSQL 18                                                               |
-| Lenguaje       | TypeScript 6 (estricto) sobre Node.js 26                                    |
+| Lenguaje       | TypeScript sobre Node.js 26                                    |
 | Pruebas        | Jest 30, React Testing Library, Supertest, Playwright 1.66, axe, Stryker 10 |
 | Ejecución y CI | Docker Compose, nginx, GitHub Actions, gitleaks                             |
 
@@ -37,8 +37,8 @@ cd posts-app-qa
 docker compose up --build
 ```
 
-- Aplicación: http://localhost:8080
-- Documentación de la API (Swagger): http://localhost:8080/api/docs
+- Aplicación: <http://localhost:8080>
+- Documentación de la API (Swagger): <http://localhost:8080/api/docs>
 
 Las variables de Compose tienen valores por defecto; para cambiarlos, copiar `.env.example` a `.env`.
 
@@ -112,8 +112,6 @@ Cada pull request pasa por estos jobs de GitHub Actions; todos bloquean.
 | Secret scan and dependency audit | gitleaks sobre toda la historia de git y `npm audit`                                                                                                                                                                                                                                                                 | Aparece un secreto o una vulnerabilidad alta o crítica                           |
 | Requirement traceability         | `npm run traceability`                                                                                                                                                                                                                                                                                               | Un requisito o un caso queda sin trazar                                          |
 | ci-passed                        | Reúne el resultado de todos los anteriores                                                                                                                                                                                                                                                                           | Alguno no terminó bien                                                           |
-
-La rama `main` solo acepta cambios por pull request con `ci-passed` en verde, y no admite force push ni borrado.
 
 ## Estructura del proyecto
 
