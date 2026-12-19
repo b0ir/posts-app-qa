@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
 import styles from './App.module.css';
 import { PostFilter } from './components/PostFilter';
 import { PostForm } from './components/PostForm';
@@ -6,11 +6,18 @@ import { PostList } from './components/PostList';
 import { fetchPosts } from './posts/postsSlice';
 import { useAppDispatch } from './store';
 
-function Region({ title, children }: { title: string; children: ReactNode }) {
+interface RegionProps {
+  title: string;
+  headingRef?: RefObject<HTMLHeadingElement | null>;
+  children: ReactNode;
+}
+
+// The heading takes focus only from script (tabIndex -1): it is not a Tab stop.
+function Region({ title, headingRef, children }: RegionProps) {
   const headingId = useId();
   return (
     <section className={styles.region} aria-labelledby={headingId}>
-      <h2 id={headingId} className={styles.regionTitle}>
+      <h2 ref={headingRef} id={headingId} className={styles.regionTitle} tabIndex={-1}>
         {title}
       </h2>
       <div className={styles.panel}>{children}</div>
@@ -20,6 +27,7 @@ function Region({ title, children }: { title: string; children: ReactNode }) {
 
 export function App() {
   const dispatch = useAppDispatch();
+  const listHeadingRef = useRef<HTMLHeadingElement>(null);
 
   // The list endpoint is called once per view load; the thunk's condition makes
   // StrictMode's second effect run a no-op.
@@ -37,8 +45,8 @@ export function App() {
       <Region title="Filtro">
         <PostFilter />
       </Region>
-      <Region title="Lista">
-        <PostList />
+      <Region title="Lista" headingRef={listHeadingRef}>
+        <PostList headingRef={listHeadingRef} />
       </Region>
       <Region title="Formulario">
         <PostForm />

@@ -24,7 +24,7 @@ Run `npm run check` (lint, format, types, unit tests with coverage ≥90% lines 
 1. Put the case ID in the test title in brackets: `it('[TC-WEB-24] …')`. Prefixes name the level: `TC-API-nn` (API unit and integration), `TC-WEB-nn` (web unit and component), `TC-E2E-nn` (Playwright, which also carries `@REQ-nn` tags). Take the next free number; several tests may share one ID.
 2. Add a row to the "Casos de prueba" table: ID, REQ(s), level, a Spanish description of what is asserted, and the file.
 3. Add the ID to that REQ's row in "Matriz de trazabilidad"; the row must list exactly the cases the table assigns to that REQ.
-4. A requirement listed under "No implementado aún" must leave that list as soon as it has a case.
+4. A requirement with no test yet goes in a `## No implementado aún` list at the end of `docs/TEST-PLAN.md` (add the section if it is missing); it must leave that list as soon as it has a case, and the section goes when the list is empty.
 
 The script fails on: a REQ with no case (unless listed as not implemented), a listed REQ that has cases, a case no test cites, a test citing an unknown ID or `@REQ`, a duplicate ID, or a matrix row that does not match the table. A new requirement gets a `### REQ-nn` heading with numbered acceptance criteria (`AC1`, `AC2`, …) before its tests.
 
@@ -33,6 +33,15 @@ The script fails on: a REQ with no case (unless listed as not implemented), a li
 - Each new behaviour: break the code once and watch its test go red before trusting it.
 - No assertion that cannot fail, no fixed sleeps, no test depending on another's data or order.
 - Surviving mutants: add the missing test, or remove code that cannot change an outcome; disable a mutant only with a `// Stryker disable … : reason` comment when it is truly equivalent.
+
+## E2E tests (`e2e/`)
+
+- They run against the running Compose stack in Chromium, Firefox and WebKit (`npx playwright install chromium firefox webkit` once). Rebuild with `docker compose up --build` first, or they test a stale image.
+- Import `test` and `expect` from `e2e/support/fixtures.ts`, not from `@playwright/test`. Every test gets a unique `runId`; put it in every post name and assert only on rows carrying it, because tests run in parallel against a shared database. The `api` fixture deletes the test's posts afterwards; the database is never truncated.
+- Locate elements through `PostsPage` (`e2e/support/posts-page.ts`) by role and accessible name. No CSS selectors or test ids.
+- States that depend on the whole list (loading, empty, load error) and server failures are stubbed with `page.route`. Hold a response with `deferred()`, never with a timeout.
+- Count requests with the `postsRequests` fixture; the list endpoint must stay at one `GET` per page load.
+- Tag each `test.describe` (or test) with its `@REQ-nn`, in addition to the `[TC-E2E-nn]` ID in the title.
 
 ## Conventions
 

@@ -85,6 +85,7 @@ El fixture versionado `contract/post.json` es la única definición compartida d
 - **AC3:** Al confirmar se envía un `DELETE`; el botón de confirmar se deshabilita mientras la solicitud está en curso; con 200 el diálogo se cierra y la fila se quita.
 - **AC4:** Ante un error de red o 5xx el diálogo se cierra, la fila permanece y se muestra "No se pudo eliminar el post".
 - **AC5:** Ante un error 404 (ya eliminado en otro lugar) la fila se quita y se muestra "El post ya no existía".
+- **AC6:** Cuando la fila se quita (200 o 404), el foco pasa al botón `Eliminar` de la fila que ocupa su lugar (la siguiente o, si era la última, la anterior); si no queda ninguna fila, al título de la región Lista.
 
 ### REQ-11 Filtrar posts por nombre, de forma local
 
@@ -102,7 +103,7 @@ El fixture versionado `contract/post.json` es la única definición compartida d
 
 ## Requisitos no funcionales
 
-- **NFR-01 Ejecución con un solo comando:** `docker compose up --build` levanta db + api + web; la aplicación queda en `http://localhost:8080` y Swagger en `http://localhost:8080/api/docs`. Los healthchecks controlan el orden de arranque. Postgres también se publica en `127.0.0.1:5432` para las pruebas de integración locales y la preparación global de E2E.
+- **NFR-01 Ejecución con un solo comando:** `docker compose up --build` levanta db + api + web; la aplicación queda en `http://localhost:8080` y Swagger en `http://localhost:8080/api/docs`. Los healthchecks controlan el orden de arranque. Postgres también se publica en `127.0.0.1:5432` para las pruebas de integración locales.
 - **NFR-02 Entorno de desarrollo reproducible:** la versión de Node está fijada (`.nvmrc` + `engines`); `npm ci` en la raíz instala todos los workspaces; `.env.example` documenta cada variable.
 - **NFR-03 Compuertas de calidad (CI, todas bloqueantes, agregadas en un único job requerido `ci-passed`):** lint, formato, typecheck; cobertura de Jest ≥90% de líneas y de ramas por aplicación; puntaje de mutación de Stryker ≥80% sobre el alcance configurado; integración de la API contra Postgres real; smoke de Compose (dentro del job E2E); E2E con Playwright en Chromium, Firefox y WebKit; verificación de trazabilidad; gitleaks; `npm audit --audit-level=high`.
 - **NFR-04 Trazabilidad:** cada REQ tiene al menos una prueba automatizada cuyo título lleva un ID `[TC-…]` listado para ese REQ en `docs/TEST-PLAN.md`; un script hace fallar CI ante un REQ sin cobertura o un ID desconocido.
@@ -111,14 +112,14 @@ El fixture versionado `contract/post.json` es la única definición compartida d
 
 ## Estrategia de pruebas
 
-| Nivel              | Herramienta                                         | Cubre                                                                                                                                                   |
-| ------------------ | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unitaria de API    | Jest (módulo de testing de NestJS, Prisma simulado) | lógica del servicio, reglas de validación de DTO, filtro de excepciones, análisis del id                                                                |
-| Integración de API | Jest + Supertest + Postgres real                    | REQ-01 a REQ-06 sobre HTTP, contra una base `posts_test` que se recrea y migra en cada ejecución y se trunca entre pruebas                              |
-| Unitaria web       | Jest                                                | reducers de slices, thunks (guarda de carga única), selector y normalizador del filtro, validación en el cliente                                        |
-| Componentes web    | Jest + React Testing Library                        | comportamiento y estados de Form, Filter, List y ConfirmDialog (red simulada en el cliente de la API)                                                   |
-| E2E                | Playwright (POM) sobre el stack de Compose          | REQ-07 a REQ-12 de punta a punta: aserciones sobre el conteo de solicitudes, estados vacío y de error simulados, axe                                    |
-| Mutación           | Stryker (runner de Jest)                            | API: todo el código propio salvo `main.ts` y los `*.module.ts`; web: todo el código propio salvo `main.tsx`; en ambos casos sobre las pruebas unitarias |
+| Nivel              | Herramienta                                                               | Cubre                                                                                                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unitaria de API    | Jest (módulo de testing de NestJS, Prisma simulado)                       | lógica del servicio, reglas de validación de DTO, filtro de excepciones, análisis del id                                                                                                                                         |
+| Integración de API | Jest + Supertest + Postgres real                                          | REQ-01 a REQ-06 sobre HTTP, contra una base `posts_test` que se recrea y migra en cada ejecución y se trunca entre pruebas                                                                                                       |
+| Unitaria web       | Jest                                                                      | reducers de slices, thunks (guarda de carga única), selector y normalizador del filtro, validación en el cliente                                                                                                                 |
+| Componentes web    | Jest + React Testing Library                                              | comportamiento y estados de Form, Filter, List y ConfirmDialog (red simulada en el cliente de la API)                                                                                                                            |
+| E2E                | Playwright (POM) sobre el stack de Compose, en Chromium, Firefox y WebKit | REQ-01 y REQ-05 a REQ-12 de punta a punta: aserciones sobre el conteo de solicitudes, estados de carga, vacío y de error simulados, axe; cada prueba crea sus propios posts con un ID de ejecución único y los borra al terminar |
+| Mutación           | Stryker (runner de Jest)                                                  | API: todo el código propio salvo `main.ts` y los `*.module.ts`; web: todo el código propio salvo `main.tsx`; en ambos casos sobre las pruebas unitarias                                                                          |
 
 Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las pruebas de Playwright además llevan etiquetas `@REQ-nn`, y el título de cada prueba incluye su ID `[TC-…]`.
 
@@ -143,7 +144,7 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 
 `npm run traceability` (también en CI) lee este documento y los archivos de prueba (`*.spec.ts`, `*.int-spec.ts`, `*.test.ts(x)` en `apps/` y `e2e/`) y falla si:
 
-- un requisito no tiene casos de prueba y no está en «No implementado aún», o está en esa lista pero ya tiene casos;
+- un requisito no tiene casos de prueba (salvo que figure en una sección «No implementado aún» al final del documento), o figura en esa sección pero ya tiene casos;
 - un caso de la tabla no es citado por ninguna prueba, se repite, o apunta a un requisito inexistente;
 - una prueba cita un `[TC-…]` que no está en la tabla o una etiqueta `@REQ-nn` que no existe;
 - una fila de la matriz no coincide con los casos de la tabla para ese requisito, o un requisito tiene más de una fila;
@@ -200,29 +201,39 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 | TC-WEB-23 | REQ-11         | Componente  | El filtro se aplica con `Buscar` o Enter, no al escribir; ignora mayúsculas, tildes y espacios; un término vacío muestra todo; sin coincidencias anuncia «Sin resultados para «{término}»» como mensaje de estado; no envía solicitudes                                                     | `apps/web/src/components/PostFilter.test.tsx`                                   |
 | TC-WEB-24 | REQ-11         | Componente  | El campo de filtro corta en 100 puntos de código al pegar o escribir, sin partir un emoji, y acepta exactamente 100                                                                                                                                                                         | `apps/web/src/components/PostFilter.test.tsx`                                   |
 | TC-WEB-25 | REQ-05, REQ-11 | Unitaria    | El largo se cuenta en puntos de código (un emoji cuenta como uno) y el recorte a N puntos de código no parte un emoji                                                                                                                                                                       | `apps/web/src/posts/codePoints.test.ts`                                         |
-
-_Se completa a medida que se implementan los requisitos._
+| TC-WEB-26 | REQ-10         | Componente  | Tras quitar una fila (200 o 404), el foco pasa al `Eliminar` de la fila siguiente, a la anterior si era la última, o al título «Lista» si no quedan filas                                                                                                                                   | `apps/web/src/components/PostList.test.tsx`                                     |
+| TC-E2E-01 | REQ-01         | E2E         | Un post creado en la interfaz sigue en la lista después de recargar la página                                                                                                                                                                                                               | `e2e/tests/persistence.spec.ts`                                                 |
+| TC-E2E-02 | REQ-05         | E2E         | Un nombre vacío o de 101 puntos de código muestra el mensaje junto al campo, marca el campo como inválido y no envía ningún `POST`                                                                                                                                                          | `e2e/tests/validation.spec.ts`                                                  |
+| TC-E2E-03 | REQ-05         | E2E         | Un nombre de exactamente 100 puntos de código que termina en emoji se acepta de punta a punta (web, API y base de datos)                                                                                                                                                                    | `e2e/tests/validation.spec.ts`                                                  |
+| TC-E2E-04 | REQ-07         | E2E         | Al cargar la página se envía un solo `GET /api/posts`, y crear, filtrar y eliminar no envían otro (build de producción)                                                                                                                                                                     | `e2e/tests/load-once.spec.ts`                                                   |
+| TC-E2E-05 | REQ-07         | E2E         | Cada recarga completa envía exactamente un `GET /api/posts` nuevo                                                                                                                                                                                                                           | `e2e/tests/load-once.spec.ts`                                                   |
+| TC-E2E-06 | REQ-08         | E2E         | `Crear` o Enter agrega el post al principio de la lista y limpia el formulario                                                                                                                                                                                                              | `e2e/tests/create.spec.ts`                                                      |
+| TC-E2E-07 | REQ-08         | E2E         | Un doble clic en `Crear` con la respuesta retenida envía un solo `POST` y el botón queda deshabilitado mientras tanto                                                                                                                                                                       | `e2e/tests/create.spec.ts`                                                      |
+| TC-E2E-08 | REQ-08         | E2E         | Un 400 simulado muestra «El servidor rechazó el post:» con el mensaje del servidor; un 500 o un error de red muestran «No se pudo crear el post»; el formulario conserva los valores                                                                                                        | `e2e/tests/create.spec.ts`                                                      |
+| TC-E2E-09 | REQ-08, REQ-11 | E2E         | Con un filtro aplicado, un post nuevo aparece solo si coincide; el que no coincide se crea igual                                                                                                                                                                                            | `e2e/tests/create.spec.ts`                                                      |
+| TC-E2E-10 | REQ-09         | E2E         | Con la respuesta retenida se ve «Cargando posts…»; una lista vacía muestra «Aún no hay posts»; un 500 muestra el error de carga                                                                                                                                                             | `e2e/tests/list.spec.ts`                                                        |
+| TC-E2E-11 | REQ-09         | E2E         | Las regiones Filtro, Lista y Formulario aparecen en ese orden, la tabla tiene las columnas Nombre, Descripción y Acción, y los posts van del más nuevo al más antiguo                                                                                                                       | `e2e/tests/list.spec.ts`                                                        |
+| TC-E2E-12 | REQ-10         | E2E         | El diálogo de confirmación es modal (la página de fondo no recibe el foco), lleva el nombre del post y enfoca `Cancelar`; `Cancelar`, Esc y un clic en el fondo lo cierran sin `DELETE` y devuelven el foco al botón de la fila                                                             | `e2e/tests/delete.spec.ts`                                                      |
+| TC-E2E-13 | REQ-10         | E2E         | Confirmar envía un solo `DELETE` con el botón deshabilitado mientras está en curso, quita la fila y lleva el foco al `Eliminar` de la fila siguiente                                                                                                                                        | `e2e/tests/delete.spec.ts`                                                      |
+| TC-E2E-14 | REQ-10         | E2E         | Un 500 simulado conserva la fila y muestra «No se pudo eliminar el post»; un post ya borrado por la API (404) se quita con «El post ya no existía»                                                                                                                                          | `e2e/tests/delete.spec.ts`                                                      |
+| TC-E2E-15 | REQ-11         | E2E         | El filtro se aplica con `Buscar` o Enter y no al escribir; ignora mayúsculas, tildes y espacios; un término vacío muestra todo; sin coincidencias anuncia «Sin resultados para «…»»; no envía solicitudes                                                                                   | `e2e/tests/filter.spec.ts`                                                      |
+| TC-E2E-16 | REQ-11         | E2E         | El campo de filtro conserva como máximo 100 puntos de código, contando un emoji como uno                                                                                                                                                                                                    | `e2e/tests/filter.spec.ts`                                                      |
+| TC-E2E-17 | REQ-12         | E2E         | axe no encuentra problemas serios ni críticos con posts en la lista ni con el diálogo abierto                                                                                                                                                                                               | `e2e/tests/accessibility.spec.ts`                                               |
+| TC-E2E-18 | REQ-12         | E2E         | Filtrar, crear, eliminar y confirmar solo con el teclado (Tab, Enter, Esc); tras eliminar, el foco queda en la fila siguiente                                                                                                                                                               | `e2e/tests/accessibility.spec.ts`                                               |
 
 ## Matriz de trazabilidad
 
-| REQ    | Casos de prueba                                                                        |
-| ------ | -------------------------------------------------------------------------------------- |
-| REQ-01 | TC-API-01, TC-API-09, TC-API-10, TC-API-11                                             |
-| REQ-02 | TC-API-02, TC-API-07, TC-API-12, TC-API-13, TC-API-14                                  |
-| REQ-03 | TC-API-03, TC-API-15, TC-API-16                                                        |
-| REQ-04 | TC-API-04, TC-API-05, TC-API-08, TC-API-17, TC-API-18, TC-API-19                       |
-| REQ-05 | TC-API-06, TC-API-07, TC-API-08, TC-API-20, TC-API-21, TC-WEB-09, TC-WEB-15, TC-WEB-25 |
-| REQ-06 | TC-API-22, TC-WEB-11                                                                   |
-| REQ-07 | TC-WEB-01, TC-WEB-02, TC-WEB-12                                                        |
-| REQ-08 | TC-WEB-04, TC-WEB-05, TC-WEB-10, TC-WEB-16, TC-WEB-17, TC-WEB-18, TC-WEB-19            |
-| REQ-09 | TC-WEB-03, TC-WEB-13, TC-WEB-14                                                        |
-| REQ-10 | TC-WEB-06, TC-WEB-10, TC-WEB-20, TC-WEB-21, TC-WEB-22                                  |
-| REQ-11 | TC-WEB-05, TC-WEB-07, TC-WEB-08, TC-WEB-19, TC-WEB-23, TC-WEB-24, TC-WEB-25            |
-
-_Se completa a medida que se implementan los requisitos._
-
-## No implementado aún
-
-Los requisitos listados aquí quedan exentos de la verificación de trazabilidad hasta que se implementen; al final del proyecto esta lista debe estar vacía.
-
-- REQ-12
+| REQ    | Casos de prueba                                                                                                         |
+| ------ | ----------------------------------------------------------------------------------------------------------------------- |
+| REQ-01 | TC-API-01, TC-API-09, TC-API-10, TC-API-11, TC-E2E-01                                                                   |
+| REQ-02 | TC-API-02, TC-API-07, TC-API-12, TC-API-13, TC-API-14                                                                   |
+| REQ-03 | TC-API-03, TC-API-15, TC-API-16                                                                                         |
+| REQ-04 | TC-API-04, TC-API-05, TC-API-08, TC-API-17, TC-API-18, TC-API-19                                                        |
+| REQ-05 | TC-API-06, TC-API-07, TC-API-08, TC-API-20, TC-API-21, TC-WEB-09, TC-WEB-15, TC-WEB-25, TC-E2E-02, TC-E2E-03            |
+| REQ-06 | TC-API-22, TC-WEB-11                                                                                                    |
+| REQ-07 | TC-WEB-01, TC-WEB-02, TC-WEB-12, TC-E2E-04, TC-E2E-05                                                                   |
+| REQ-08 | TC-WEB-04, TC-WEB-05, TC-WEB-10, TC-WEB-16, TC-WEB-17, TC-WEB-18, TC-WEB-19, TC-E2E-06, TC-E2E-07, TC-E2E-08, TC-E2E-09 |
+| REQ-09 | TC-WEB-03, TC-WEB-13, TC-WEB-14, TC-E2E-10, TC-E2E-11                                                                   |
+| REQ-10 | TC-WEB-06, TC-WEB-10, TC-WEB-20, TC-WEB-21, TC-WEB-22, TC-WEB-26, TC-E2E-12, TC-E2E-13, TC-E2E-14                       |
+| REQ-11 | TC-WEB-05, TC-WEB-07, TC-WEB-08, TC-WEB-19, TC-WEB-23, TC-WEB-24, TC-WEB-25, TC-E2E-09, TC-E2E-15, TC-E2E-16            |
+| REQ-12 | TC-E2E-17, TC-E2E-18                                                                                                    |

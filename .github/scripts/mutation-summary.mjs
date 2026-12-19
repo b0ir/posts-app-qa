@@ -5,13 +5,14 @@ import { existsSync, readFileSync } from 'node:fs';
 const DETECTED = new Set(['Killed', 'Timeout']);
 const EXCLUDED = new Set(['CompileError', 'RuntimeError', 'Ignored']);
 
-const workspaces = ['apps/api', 'apps/web'];
+// WORKSPACES lists the workspaces Stryker ran on (pull requests mutate only the changed ones).
+const workspaces = (process.env.WORKSPACES ?? 'apps/api apps/web').split(' ').filter(Boolean);
+const reportPath = (workspace) => `${workspace}/reports/mutation/mutation.json`;
 const rows = workspaces.map((workspace) => {
-  const path = `${workspace}/reports/mutation/mutation.json`;
-  if (!existsSync(path)) {
-    throw new Error(`Missing mutation report: ${path}`);
+  if (!existsSync(reportPath(workspace))) {
+    throw new Error(`Missing mutation report: ${reportPath(workspace)}`);
   }
-  const { files } = JSON.parse(readFileSync(path, 'utf8'));
+  const { files } = JSON.parse(readFileSync(reportPath(workspace), 'utf8'));
   const mutants = Object.values(files)
     .flatMap((file) => file.mutants)
     .filter((mutant) => !EXCLUDED.has(mutant.status));
@@ -20,6 +21,11 @@ const rows = workspaces.map((workspace) => {
   const score = mutants.length === 0 ? 0 : (100 * detected) / mutants.length;
   return `| \`${workspace}\` | ${score.toFixed(2)}% (${detected}/${mutants.length}) | ${count('Killed')} | ${count('Timeout')} | ${count('Survived')} | ${count('NoCoverage')} |`;
 });
+
+if (rows.length === 0) {
+  console.log('### Mutation testing\n\nNo app workspace changed: Stryker did not run.');
+  process.exit(0);
+}
 
 console.log(
   [

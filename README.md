@@ -28,26 +28,26 @@ Requisito: [Node.js 26](https://nodejs.org/en/download).
 
 ```bash
 npm ci
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 ```
 
-| Script                     | Qué hace                                                                              |
-| -------------------------- | ------------------------------------------------------------------------------------- |
-| `npm run check`            | lint + format:check + typecheck + test:coverage                                       |
-| `npm run lint`             | ESLint en todo el repositorio                                                         |
-| `npm run format:check`     | Verifica el formato                                                                   |
-| `npm run typecheck`        | Revisa los types de TypeScript de cada workspace, sin generar archivos (`--noEmit`)   |
-| `npm run test:coverage`    | Pruebas unitarias con cobertura (mínimo 90% de líneas y ramas por workspace)          |
-| `npm run format`           | Formatea con Prettier                                                                 |
-| `npm test`                 | Pruebas unitarias (API, web y script de trazabilidad)                                 |
-| `npm run test:integration` | Pruebas de integración de la API contra PostgreSQL                                    |
-| `npm run traceability`     | Cruza `docs/TEST-PLAN.md` con los IDs citados en las pruebas                          |
-| `npm run mutation`         | Pruebas de mutación con Stryker sobre la API y la web (falla con un puntaje bajo 80%) |
-| `npm run e2e`              | Pruebas E2E con Playwright contra `http://localhost:8080`                             |
+| Script                     | Qué hace                                                                                |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| `npm run check`            | lint + format:check + typecheck + test:coverage                                         |
+| `npm run lint`             | ESLint en todo el repositorio                                                           |
+| `npm run format:check`     | Verifica el formato                                                                     |
+| `npm run typecheck`        | Revisa los types de TypeScript de cada workspace, sin generar archivos (`--noEmit`)     |
+| `npm run test:coverage`    | Pruebas unitarias con cobertura (mínimo 90% de líneas y ramas por workspace)            |
+| `npm run format`           | Formatea con Prettier                                                                   |
+| `npm test`                 | Pruebas unitarias (API, web y script de trazabilidad)                                   |
+| `npm run test:integration` | Pruebas de integración de la API contra PostgreSQL                                      |
+| `npm run traceability`     | Cruza `docs/TEST-PLAN.md` con los IDs citados en las pruebas                            |
+| `npm run mutation`         | Pruebas de mutación con Stryker sobre la API y la web                                   |
+| `npm run e2e`              | Pruebas E2E con Playwright en Chromium, Firefox y WebKit contra `http://localhost:8080` |
 
-`npm run e2e` necesita el stack levantado con `docker compose up --build`.
+`npm run e2e` necesita el stack levantado con `docker compose up --build`. Cada prueba crea sus propios posts y los borra al terminar; los demás datos de la base no se tocan.
 
-`npm run mutation` deja un reporte HTML por workspace en `apps/api/reports/mutation/index.html` y `apps/web/reports/mutation/index.html`; en CI, el puntaje se muestra en la página de la ejecución y el reporte se descarga como artefacto `mutation-report`.
+`npm run mutation` deja un reporte HTML por workspace en `apps/api/reports/mutation/index.html` y `apps/web/reports/mutation/index.html`; en CI, el puntaje se muestra en la página de la ejecución y el reporte se descarga como artifact `mutation-report`. En un pull request, CI corre Stryker solo sobre los workspaces que cambian.
 
 `npm run test:integration` necesita PostgreSQL en `127.0.0.1:5432` (`docker compose up -d db`); en cada ejecución borra y recrea la base `posts_test` y le aplica las migraciones, sin tocar la base `posts` de la aplicación.
 
