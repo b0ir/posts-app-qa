@@ -122,7 +122,7 @@ jobs:
             exit 0
           fi
           changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
-          shared='^(package\.json|package-lock\.json|contract/)'
+          shared='^(package\.json|package-lock\.json|tsconfig\.base\.json|\.nvmrc|contract/)'
           workspaces=""
           for workspace in apps/api apps/web; do
             if grep --quiet --extended-regexp "^$workspace/|$shared" <<< "$changed"; then
@@ -140,6 +140,8 @@ jobs:
           done
       - name: Write the mutation score summary
         if: always()
+        env:
+          WORKSPACES: ${{ steps.scope.outputs.workspaces }}
         run: node .github/scripts/mutation-summary.mjs >> "$GITHUB_STEP_SUMMARY"
       - name: Upload the mutation report
         if: always()

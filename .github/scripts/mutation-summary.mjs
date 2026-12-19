@@ -5,12 +5,13 @@ import { existsSync, readFileSync } from 'node:fs';
 const DETECTED = new Set(['Killed', 'Timeout']);
 const EXCLUDED = new Set(['CompileError', 'RuntimeError', 'Ignored']);
 
-// Pull requests mutate only the workspaces they change, so a missing report means "not run".
+// WORKSPACES lists the workspaces Stryker ran on (pull requests mutate only the changed ones).
+const workspaces = (process.env.WORKSPACES ?? 'apps/api apps/web').split(' ').filter(Boolean);
 const reportPath = (workspace) => `${workspace}/reports/mutation/mutation.json`;
-const workspaces = ['apps/api', 'apps/web'].filter((workspace) =>
-  existsSync(reportPath(workspace)),
-);
 const rows = workspaces.map((workspace) => {
+  if (!existsSync(reportPath(workspace))) {
+    throw new Error(`Missing mutation report: ${reportPath(workspace)}`);
+  }
   const { files } = JSON.parse(readFileSync(reportPath(workspace), 'utf8'));
   const mutants = Object.values(files)
     .flatMap((file) => file.mutants)
