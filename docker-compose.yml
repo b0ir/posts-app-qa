@@ -21,6 +21,7 @@ services:
       dockerfile: apps/api/Dockerfile
     environment:
       PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-posts}:${POSTGRES_PASSWORD:-posts}@db:5432/${POSTGRES_DB:-posts}
     depends_on:
       db:
         condition: service_healthy
