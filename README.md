@@ -1,6 +1,6 @@
 # posts-app-qa
 
-Aplicación de Posts (nombre y descripción) con React, NestJS y PostgreSQL, construida con foco en pruebas automatizadas. El plan de pruebas está en [`docs/TEST-PLAN.md`](docs/TEST-PLAN.md).
+Aplicación de Posts (nombre y descripción) con React, NestJS y PostgreSQL, construida con foco en pruebas automatizadas.
 
 ## Inicio rápido
 
@@ -45,4 +45,3 @@ npx playwright install chromium
 | `apps/api` | API NestJS (prefijo `/api`) |
 | `apps/web` | Frontend React + Vite       |
 | `e2e`      | Pruebas E2E con Playwright  |
-| `docs`     | Plan de pruebas             |
