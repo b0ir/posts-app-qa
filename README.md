@@ -77,12 +77,12 @@ Para correr la API fuera de Docker (`npm run dev --workspace apps/api`), definir
 
 ```mermaid
 flowchart LR
-  browser([Navegador]) -->|":8080"| web["web<br/>nginx: build de React,<br/>CSP y nosniff"]
-  web -->|"/api"| api["api<br/>NestJS + Prisma, :3000"]
-  api --> db[("db<br/>PostgreSQL 18<br/>volumen db-data")]
+  browser[Navegador] -->|":8080"| web["web<br/>nginx + React"]
+  web -->|"/api"| api["api<br/>NestJS + Prisma"]
+  api --> db[("db<br/>PostgreSQL 18")]
 ```
 
-El navegador habla solo con `web`, que sirve la aplicación y reenvía `/api` a la API, así que todo queda en un mismo origen y no hace falta CORS. La API aplica las migraciones de Prisma al arrancar. Compose publica la base en `127.0.0.1:5432` para las pruebas de integración locales.
+El navegador habla solo con `web` (nginx), que sirve el build de React con las cabeceras `Content-Security-Policy` y `X-Content-Type-Options` y reenvía `/api` a la API en el puerto 3000, así que todo queda en un mismo origen y no hace falta CORS. La API aplica las migraciones de Prisma al arrancar. Los datos viven en el volumen `db-data`, y Compose publica la base en `127.0.0.1:5432` para las pruebas de integración locales.
 
 ## Estrategia de pruebas
 
