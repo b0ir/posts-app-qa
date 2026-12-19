@@ -9,7 +9,7 @@ export interface HealthStatus {
 
 @Controller('health')
 export class HealthController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   @Get()
   @ApiOkResponse({ description: 'The API and its database are reachable' })
