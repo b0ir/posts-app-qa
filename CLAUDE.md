@@ -42,7 +42,7 @@ The script fails on: a REQ with no case (unless listed as not implemented), a li
 - Locate elements through `PostsPage` (`e2e/support/posts-page.ts`) by role and accessible name. No CSS selectors or test ids.
 - States that depend on the whole list (loading, empty, load error) and server failures are stubbed with `page.route`. Hold a response with `deferred()`, never with a timeout.
 - Count requests with the `postsRequests` fixture; the list endpoint must stay at one `GET` per page load.
-- Tag each `test.describe` (or test) with its `@REQ-nn`, in addition to the `[TC-E2E-nn]` ID in the title.
+- Tag each `test.describe` (or test) that proves a requirement with its `@REQ-nn`, in addition to the `[TC-E2E-nn]` ID in the title.
 
 ## Conventions
 
