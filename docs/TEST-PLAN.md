@@ -1,0 +1,179 @@
+# Plan de pruebas
+
+Aplicación de Posts: cada post tiene un nombre y una descripción, y se puede crear, listar, eliminar y filtrar localmente por nombre. El frontend usa React y Redux Toolkit, la API está hecha con NestJS y los datos viven en PostgreSQL a través de Prisma. Este documento define los requisitos con sus criterios de aceptación, la estrategia de pruebas, los casos de prueba y la matriz de trazabilidad.
+
+## Alcance
+
+Dentro del alcance: crear, listar, eliminar y filtrar posts por nombre en el navegador, la API REST que los respalda, su persistencia en PostgreSQL, la validación en ambos lados, el contrato JSON en camelCase y la accesibilidad básica de la interfaz.
+
+Fuera del alcance: edición de posts, autenticación, paginación, búsqueda en el servidor, botón de reintento en la carga inicial, despliegue en vivo y regresión visual.
+
+## Requisitos funcionales
+
+### REQ-01 Persistencia en PostgreSQL
+
+Los posts se guardan en PostgreSQL mediante migraciones de Prisma.
+
+- **AC1:** Dado que se creó un post, cuando el proceso de la API se reinicia, entonces `GET /api/posts` sigue devolviéndolo.
+- **AC2:** Dada una base de datos vacía, cuando se ejecuta `prisma migrate deploy` (como lo hace el contenedor de la API al iniciar), entonces existe la tabla `posts` con columnas en snake_case (`created_at`). Se comprueba con una prueba de integración contra la base de datos nueva de CI y con la ejecución E2E sobre un volumen de Compose nuevo.
+- **AC3:** `GET /api/health` devuelve 200 `{"status":"ok"}` cuando la base de datos está accesible y 503 cuando no lo está.
+
+### REQ-02 Crear un post (API)
+
+- **AC1:** Dado un cuerpo válido `{name, description}`, cuando se hace `POST /api/posts`, entonces responde 201 y el cuerpo es el Post creado con un `id` y un `createdAt` nuevos.
+- **AC2:** Los espacios al inicio y al final se recortan antes de validar y de guardar.
+- **AC3:** Se permiten nombres duplicados (dos posts con el mismo nombre se crean ambos).
+
+### REQ-03 Listar posts (API)
+
+- **AC1:** Cuando se hace `GET /api/posts`, entonces responde 200 y un arreglo con **todos** los posts (sin paginación).
+- **AC2:** Ordenados por `createdAt` descendente y, en caso de empate, por `id` descendente.
+- **AC3:** Base de datos vacía → `[]`.
+
+### REQ-04 Eliminar un post (API)
+
+- **AC1:** Dado que existe el post con ese `id`, cuando se hace `DELETE /api/posts/:id`, entonces responde 200, el cuerpo es el Post eliminado y ya no aparece en `GET /api/posts`.
+- **AC2:** Dado que no existe ningún post con ese id, entonces responde 404 con el cuerpo de error.
+- **AC3:** Dado que `id` no es un entero entre 1 y 2147483647 (`abc`, `1.5`, `0`, `-1`, `2147483648`), entonces responde 400, nunca 500.
+
+### REQ-05 Validación (API y web)
+
+| Campo         | Regla                                                                    |
+| ------------- | ------------------------------------------------------------------------ |
+| `name`        | cadena obligatoria; tras recortar espacios, entre 1 y 100 caracteres     |
+| `description` | cadena obligatoria; tras recortar espacios, entre 1 y 500 caracteres     |
+| cuerpo        | se rechazan las propiedades desconocidas y los valores que no son cadena |
+
+- **AC1 (API):** Cualquier violación responde 400 con una entrada en `message` por cada regla violada; no se guarda nada.
+- **AC2 (web):** Las mismas reglas se revisan antes de enviar; las violaciones muestran un mensaje en línea junto al campo y no se envía ninguna solicitud.
+- **AC3:** Los límites se cumplen exactamente: 100/500 se aceptan, 101/501 se rechazan; se rechazan los valores con solo espacios; se aceptan tildes y emoji. La longitud se mide en puntos de código Unicode (`[...s].length` en la web, lo mismo en la API), igual que `varchar(n)` en Postgres; un nombre de 100 puntos de código que termina en emoji se acepta en ambos lados.
+
+### REQ-06 Contrato camelCase
+
+- **AC1:** Toda clave JSON que devuelve la API es camelCase (`createdAt`, nunca `created_at`).
+- **AC2:** Un fixture versionado `contract/post.json` se contrasta con la respuesta real de la API (mismas claves y mismos tipos de valor) mediante una prueba de integración de la API, y se verifica en tipos del lado web con `satisfies Post` más una prueba del conjunto de claves. Cambiar un lado sin el otro hace fallar una prueba.
+- **AC3:** Los identificadores de JS/TS son camelCase, lo que impone la regla de lint `@typescript-eslint/naming-convention` (el lint bloquea CI).
+
+**Interfaz web.** Idioma de la interfaz: español, con las etiquetas del wireframe. Disposición de arriba abajo: **Filtro** (campo `Filtro de Nombre` y `Buscar`), **Lista** (tabla `Nombre | Descripción | Acción`, con `Eliminar` por fila) y **Formulario** (`Nombre`, `Descripción`, `Crear`). Cada parte es un componente propio.
+
+### REQ-07 El endpoint de listado se llama una vez por carga de la vista
+
+- **AC1:** Cuando la página carga, entonces se envía exactamente un `GET /api/posts`, lo que se comprueba bajo `<StrictMode>` (efectos dobles) en una prueba de RTL y sobre el build de producción en Playwright.
+- **AC2:** Crear, eliminar o filtrar nunca dispara otro `GET /api/posts`; el store se actualiza con las respuestas de POST/DELETE.
+- **AC3:** Una recarga completa de la página envía exactamente un `GET /api/posts` nuevo.
+
+### REQ-08 Crear un post desde la interfaz
+
+- **AC1:** Dada una entrada válida, cuando se hace clic en `Crear` (o Enter en un campo), entonces se envía un `POST`, el post devuelto aparece al principio de la lista y el formulario se limpia.
+- **AC2:** `Crear` se deshabilita mientras la solicitud está en curso (un doble clic envía una sola solicitud).
+- **AC3:** Ante un 400 se muestran los mensajes del servidor y el formulario conserva sus valores; ante un error de red o 5xx se muestra "No se pudo crear el post" y el formulario conserva sus valores.
+- **AC4:** Si hay un filtro aplicado, el post nuevo se muestra solo si coincide con el filtro aplicado.
+
+### REQ-09 Listar posts en la interfaz, con estados
+
+- **AC1:** Mientras carga: "Cargando posts…".
+- **AC2:** Cargado con posts: una fila por post, el más nuevo primero, con las columnas Nombre / Descripción / Acción.
+- **AC3:** Cargado sin posts: "Aún no hay posts".
+- **AC4:** Falló la carga: "No se pudieron cargar los posts. Recarga la página." (sin reintento automático ni manual, para mantener REQ-07 absoluto).
+- **AC5:** La página muestra las tres partes como regiones con etiqueta, en el orden del wireframe: Filtro, Lista, Formulario.
+
+### REQ-10 Eliminar un post desde la interfaz
+
+- **AC1:** `Eliminar` abre un diálogo de confirmación (`<dialog>` nativo abierto con `showModal()`: modal, con etiqueta, el foco entra en él y el resto de la página queda inerte) con el texto "¿Eliminar el post «{name}»?" y los botones `Cancelar` y `Eliminar`.
+- **AC2:** `Cancelar`, Esc o hacer clic en el fondo lo cierran sin enviar solicitud; el foco vuelve al botón `Eliminar` de la fila.
+- **AC3:** Al confirmar se envía un `DELETE`; el botón de confirmar se deshabilita mientras la solicitud está en curso; con 200 el diálogo se cierra y la fila se quita.
+- **AC4:** Ante un error de red o 5xx el diálogo se cierra, la fila permanece y se muestra "No se pudo eliminar el post".
+- **AC5:** Ante un 404 (ya eliminado en otro lugar) la fila se quita y se muestra "El post ya no existía".
+
+### REQ-11 Filtrar posts por nombre, de forma local
+
+- **AC1:** El filtro se aplica al hacer clic en `Buscar` o al presionar Enter en el campo de filtro, no mientras se escribe.
+- **AC2:** Coincide cuando el nombre del post contiene el término, sin distinguir mayúsculas ni tildes (`cafe` coincide con `Café`), con el término recortado.
+- **AC3:** Un término vacío o con solo espacios → se muestran todos los posts.
+- **AC4:** Sin coincidencias → "Sin resultados para «{term}»".
+- **AC5:** Filtrar no envía ninguna solicitud de red (es un selector de Redux sobre el store).
+
+### REQ-12 Accesibilidad
+
+- **AC1:** Un análisis con axe de la página (con posts y con el diálogo abierto) no reporta violaciones serias ni críticas.
+- **AC2:** Todos los campos tienen etiqueta; filtrar → crear → eliminar → confirmar se puede hacer solo con teclado (Tab/Enter/Esc), lo que demuestra una prueba E2E solo con teclado.
+
+## Requisitos no funcionales
+
+- **NFR-01 Ejecución con un solo comando:** `docker compose up --build` levanta db + api + web; la aplicación queda en `http://localhost:8080` y Swagger en `http://localhost:8080/api/docs`. Los healthchecks controlan el orden de arranque. Postgres también se publica en `127.0.0.1:5432` para las pruebas de integración locales y la preparación global de E2E.
+- **NFR-02 Entorno de desarrollo reproducible:** la versión de Node está fijada (`.nvmrc` + `engines`); `npm ci` en la raíz instala todos los workspaces; `.env.example` documenta cada variable.
+- **NFR-03 Compuertas de calidad (CI, todas bloqueantes, agregadas en un único job requerido `ci-passed`):** lint (incluida la regla de nombres camelCase), formato, typecheck; cobertura de Jest ≥90% de líneas y de ramas por aplicación; puntaje de mutación de Stryker ≥80% sobre el alcance configurado; integración de la API contra Postgres real; smoke de Compose (dentro del job E2E); E2E con Playwright en Chromium, Firefox y WebKit; verificación de trazabilidad; gitleaks; `npm audit --audit-level=high`.
+- **NFR-04 Trazabilidad:** cada REQ tiene al menos una prueba automatizada cuyo título lleva un ID `[TC-…]` listado para ese REQ en `docs/TEST-PLAN.md`; un script hace fallar CI ante un REQ sin cobertura o un ID desconocido.
+- **NFR-05 Higiene de las pruebas:** sin `waitForTimeout`, sin aserciones que no puedan fallar, ninguna prueba depende de los datos o del orden de otra; las pruebas E2E crean sus propios datos con nombres únicos.
+- **NFR-06 Seguridad básica:** sin secretos en el repositorio; credenciales de la base de datos por variables de entorno; cuerpos de solicitud con lista blanca de propiedades; solo consultas parametrizadas (Prisma).
+
+## Estrategia de pruebas
+
+| Nivel              | Herramienta                                         | Cubre                                                                                                                |
+| ------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Unitaria de API    | Jest (módulo de testing de NestJS, Prisma simulado) | lógica del servicio, reglas de validación de DTO, filtro de excepciones, análisis del id                             |
+| Integración de API | Jest + Supertest + Postgres real                    | REQ-01 a REQ-06 sobre HTTP; la base de datos se trunca entre pruebas                                                 |
+| Unitaria web       | Jest                                                | reducers de slices, thunks (guarda de carga única), selector y normalizador del filtro, validación en el cliente     |
+| Componentes web    | Jest + React Testing Library                        | comportamiento y estados de Form, Filter, List y ConfirmDialog (red simulada en el cliente de la API)                |
+| E2E                | Playwright (POM) sobre el stack de Compose          | REQ-07 a REQ-12 de punta a punta: aserciones sobre el conteo de solicitudes, estados vacío y de error simulados, axe |
+| Mutación           | Stryker (runner de Jest)                            | API: servicio + DTOs + filtro; web: slice + selectores + validación                                                  |
+
+Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las pruebas de Playwright además llevan etiquetas `@REQ-nn`, y el título de cada prueba incluye su ID `[TC-…]`.
+
+### Niveles planificados por requisito
+
+| REQ | Unitaria API | Integración API | Unitaria web | Componentes web | E2E                                      |
+| --- | ------------ | --------------- | ------------ | --------------- | ---------------------------------------- |
+| 01  | ✔ (health)   | ✔               |              |                 | ✔ (smoke de persistencia, volumen nuevo) |
+| 02  | ✔            | ✔               |              |                 |                                          |
+| 03  | ✔            | ✔               |              |                 |                                          |
+| 04  | ✔            | ✔               |              |                 |                                          |
+| 05  | ✔            | ✔               | ✔            | ✔               | ✔                                        |
+| 06  |              | ✔ (contrato)    | ✔ (contrato) |                 |                                          |
+| 07  |              |                 | ✔            | ✔ (StrictMode)  | ✔ (build de producción)                  |
+| 08  |              |                 | ✔            | ✔               | ✔                                        |
+| 09  |              |                 | ✔            | ✔               | ✔ (regiones + estados)                   |
+| 10  |              |                 | ✔            | ✔               | ✔                                        |
+| 11  |              |                 | ✔            | ✔               | ✔                                        |
+| 12  |              |                 |              |                 | ✔ (axe + solo teclado)                   |
+
+## Verificación de trazabilidad
+
+`npm run traceability` (también en CI) lee este documento y los archivos de prueba (`*.spec.ts`, `*.int-spec.ts`, `*.test.ts(x)` en `apps/` y `e2e/`) y falla si:
+
+- un requisito no tiene casos de prueba y no está en «No implementado aún», o está en esa lista pero ya tiene casos;
+- un caso de la tabla no es citado por ninguna prueba, se repite, o apunta a un requisito inexistente;
+- una prueba cita un `[TC-…]` que no está en la tabla o una etiqueta `@REQ-nn` que no existe;
+- una fila de la matriz no coincide con los casos de la tabla para ese requisito, o un requisito tiene más de una fila;
+- un encabezado `### REQ-nn` se repite, o el documento no tiene ningún requisito.
+
+## Casos de prueba
+
+| ID  | REQ | Nivel | Descripción | Archivo |
+| --- | --- | ----- | ----------- | ------- |
+
+_Se completa a medida que se implementan los requisitos._
+
+## Matriz de trazabilidad
+
+| REQ | Casos de prueba |
+| --- | --------------- |
+
+_Se completa a medida que se implementan los requisitos._
+
+## No implementado aún
+
+Los requisitos listados aquí quedan exentos de la verificación de trazabilidad hasta que se implementen; al final del proyecto esta lista debe estar vacía.
+
+- REQ-01
+- REQ-02
+- REQ-03
+- REQ-04
+- REQ-05
+- REQ-06
+- REQ-07
+- REQ-08
+- REQ-09
+- REQ-10
+- REQ-11
+- REQ-12
