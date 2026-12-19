@@ -95,7 +95,9 @@ export const postsSlice = createSlice({
       })
       .addCase(fetchPosts.fulfilled, (state, action) => {
         state.status = 'succeeded';
-        state.items = action.payload;
+        // A post created while the list was loading may be missing from this older snapshot.
+        const listedIds = new Set(action.payload.map((post) => post.id));
+        state.items = [...state.items.filter((post) => !listedIds.has(post.id)), ...action.payload];
       })
       .addCase(fetchPosts.rejected, (state) => {
         state.status = 'failed';

@@ -131,6 +131,30 @@ describe('postsSlice', () => {
       expect(store.getState().posts.items).toEqual([created, newer, older]);
     });
 
+    it('[TC-WEB-04] keeps a post created while the list is still loading', async () => {
+      const listing = deferred<ReturnType<typeof makePost>[]>();
+      client.list.mockReturnValueOnce(listing.promise);
+      client.create.mockResolvedValueOnce(created);
+
+      const loading = store.dispatch(fetchPosts());
+      await store.dispatch(createPost(input));
+      listing.resolve([newer, older]);
+      await loading;
+      expect(store.getState().posts.items).toEqual([created, newer, older]);
+    });
+
+    it('[TC-WEB-04] does not duplicate a post created during loading that the list already has', async () => {
+      const listing = deferred<ReturnType<typeof makePost>[]>();
+      client.list.mockReturnValueOnce(listing.promise);
+      client.create.mockResolvedValueOnce(created);
+
+      const loading = store.dispatch(fetchPosts());
+      await store.dispatch(createPost(input));
+      listing.resolve([created, newer, older]);
+      await loading;
+      expect(store.getState().posts.items).toEqual([created, newer, older]);
+    });
+
     it('[TC-WEB-04] sends one request when dispatched again while one is in flight', async () => {
       client.create.mockResolvedValue(created);
       await Promise.all([store.dispatch(createPost(input)), store.dispatch(createPost(input))]);
@@ -237,6 +261,13 @@ describe('postsSlice', () => {
 
       await store.dispatch(deletePost(older.id));
       expect(store.getState().posts.deletingId).toBeNull();
+      expect(store.getState().posts.items).toEqual([newer, older]);
+      expect(store.getState().posts.notice).toBe('deleteFailed');
+
+      client.remove.mockRejectedValueOnce(
+        new PostsClientError({ kind: 'validation', messages: ['id must be a positive integer'] }),
+      );
+      await store.dispatch(deletePost(older.id));
       expect(store.getState().posts.items).toEqual([newer, older]);
       expect(store.getState().posts.notice).toBe('deleteFailed');
 
