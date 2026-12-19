@@ -17,6 +17,7 @@ test.describe('validation in the form', { tag: '@REQ-05' }, () => {
     await expect(
       postsPage.formRegion.getByText('El nombre no puede superar los 100 caracteres'),
     ).toBeVisible();
+    await expect(postsPage.nameInput).toHaveAttribute('aria-invalid', 'true');
 
     expect(postsRequests.count('POST')).toBe(0);
   });

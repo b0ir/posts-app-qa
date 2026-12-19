@@ -12,8 +12,11 @@ async function seriousViolations(page: Page) {
 
 // Moves focus with the keyboard only until `target` has it. Safari's default Tab skips buttons
 // (Option+Tab reaches every control), and Playwright's WebKit keeps that default.
-async function tabTo(page: Page, target: Locator, { backwards = false } = {}) {
-  const isWebKit = page.context().browser()?.browserType().name() === 'webkit';
+async function tabTo(
+  page: Page,
+  target: Locator,
+  { isWebKit, backwards = false }: { isWebKit: boolean; backwards?: boolean },
+) {
   const key = `${isWebKit ? 'Alt+' : ''}${backwards ? 'Shift+' : ''}Tab`;
   for (let presses = 0; presses < 30; presses += 1) {
     if (await target.evaluate((element) => element === document.activeElement)) {
@@ -46,16 +49,19 @@ test.describe('accessibility', { tag: '@REQ-12' }, () => {
     postsPage,
     api,
     runId,
+    browserName,
   }) => {
+    const isWebKit = browserName === 'webkit';
     await api.create(`${runId} Queda`, 'Se conserva');
     await postsPage.goto();
 
-    await tabTo(page, postsPage.filterInput);
+    await tabTo(page, postsPage.filterInput, { isWebKit });
     await page.keyboard.type(runId);
     await page.keyboard.press('Enter');
+    await expect(postsPage.row(`${runId} Queda`)).toBeVisible();
     expect(await postsPage.listedNames(runId)).toEqual([`${runId} Queda`]);
 
-    await tabTo(page, postsPage.nameInput);
+    await tabTo(page, postsPage.nameInput, { isWebKit });
     await page.keyboard.type(`${runId} Con teclado`);
     await page.keyboard.press('Tab');
     await page.keyboard.type('Creado sin mouse');
@@ -63,7 +69,7 @@ test.describe('accessibility', { tag: '@REQ-12' }, () => {
     await expect(postsPage.row(`${runId} Con teclado`)).toBeVisible();
 
     const rowButton = postsPage.deleteButton(`${runId} Con teclado`);
-    await tabTo(page, rowButton, { backwards: true });
+    await tabTo(page, rowButton, { isWebKit, backwards: true });
     await page.keyboard.press('Enter');
     await expect(postsPage.cancelButton).toBeFocused();
     await page.keyboard.press('Escape');
@@ -71,7 +77,7 @@ test.describe('accessibility', { tag: '@REQ-12' }, () => {
     await expect(rowButton).toBeFocused();
 
     await page.keyboard.press('Enter');
-    await tabTo(page, postsPage.confirmButton);
+    await tabTo(page, postsPage.confirmButton, { isWebKit });
     await page.keyboard.press('Enter');
 
     await expect(postsPage.row(`${runId} Con teclado`)).toBeHidden();

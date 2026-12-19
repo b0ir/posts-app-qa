@@ -10,6 +10,7 @@ test.describe('filtering by name, locally', { tag: '@REQ-11' }, () => {
     await api.create(`${runId} Café con leche`);
     await api.create(`${runId} Té verde`);
     await postsPage.goto();
+    await expect(postsPage.row(`${runId} Té verde`)).toBeVisible();
     const own = () => postsPage.listedNames(runId);
 
     await postsPage.filterInput.fill(`  ${runId.toLowerCase()} CAFE  `);

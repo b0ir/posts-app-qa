@@ -30,17 +30,19 @@ export class PostsPage {
     this.confirmButton = this.dialog.getByRole('button', { name: 'Eliminar' });
   }
 
-  // Opens the page and waits until the list request has been answered.
+  // Opens the page and waits until the list request has been answered and rendered.
   async goto() {
     const listed = this.page.waitForResponse((response) => isListRequest(response.request()));
     await this.page.goto('/');
     await listed;
+    await expect(this.status('Cargando posts…')).toBeHidden();
   }
 
   async reload() {
     const listed = this.page.waitForResponse((response) => isListRequest(response.request()));
     await this.page.reload();
     await listed;
+    await expect(this.status('Cargando posts…')).toBeHidden();
   }
 
   row(name: string) {

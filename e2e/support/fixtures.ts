@@ -18,6 +18,8 @@ export class PostsApi {
   ) {}
 
   async create(name: string, description = 'Descripción de prueba'): Promise<Post> {
+    // Without the run id, teardown would not find the post and it would stay in the database.
+    expect(name).toContain(this.runId);
     const response = await this.request.post('/api/posts', { data: { name, description } });
     expect(response.status()).toBe(201);
     return (await response.json()) as Post;
