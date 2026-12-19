@@ -73,10 +73,11 @@
   background: var(--color-danger-hover);
 }
 
+/* No horizontal padding or margin, so the text lines up with a right-aligned column header. */
 .dangerText {
-  padding: var(--space-xs) var(--space-sm);
+  margin: 0;
+  padding: var(--space-xs) 0;
   border: 0;
-  border-radius: var(--radius-sm);
   background: transparent;
   font-size: var(--text-sm);
   font-weight: 500;
@@ -85,7 +86,8 @@
 }
 
 .dangerText:hover:not(:disabled) {
-  background: var(--color-danger-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .primary:disabled,
