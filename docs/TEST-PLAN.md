@@ -9,7 +9,7 @@ Crear, listar, eliminar y filtrar posts por nombre en el navegador, la API REST 
 ## Fuera de alcance
 
 - Funcionalidades que no existen: edición de posts, autenticación, paginación, búsqueda en el servidor, botón de reintento en la carga inicial y despliegue en vivo.
-- Pruebas que no se hacen: carga y rendimiento, pruebas de penetración, regresión visual y teléfonos reales (el navegador móvil se emula).
+- Pruebas que no se hacen: carga y rendimiento, pruebas de penetración y regresión visual.
 - El reinicio de la API (REQ-01 AC1) se prueba en integración (TC-API-10), no en E2E, donde la persistencia se comprueba recargando la página (TC-E2E-01).
 
 ## Requisitos funcionales
