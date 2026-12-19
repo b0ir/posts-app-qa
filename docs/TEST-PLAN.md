@@ -4,7 +4,7 @@ Aplicación de Posts: cada post tiene un nombre y una descripción, y se puede c
 
 ## Alcance
 
-Dentro del alcance: crear, listar, eliminar y filtrar posts por nombre en el navegador, la API REST que los respalda, su persistencia en PostgreSQL, la validación en ambos lados, el contrato JSON en camelCase y la accesibilidad básica de la interfaz.
+Dentro del alcance: crear, listar, eliminar y filtrar posts por nombre en el navegador, la API REST que los respalda, su persistencia en PostgreSQL, la validación en ambos lados, el contrato JSON y la accesibilidad básica de la interfaz.
 
 Fuera del alcance: edición de posts, autenticación, paginación, búsqueda en el servidor, botón de reintento en la carga inicial, despliegue en vivo y regresión visual.
 
@@ -48,7 +48,7 @@ Los posts se guardan en PostgreSQL mediante migraciones de Prisma.
 - **AC2 (web):** Las mismas reglas se revisan antes de enviar; las violaciones muestran un mensaje en línea junto al campo y no se envía ninguna solicitud.
 - **AC3:** Los límites se cumplen exactamente: 100/500 se aceptan, 101/501 se rechazan; se rechazan los valores con solo espacios; se aceptan tildes y emoji. La longitud se mide en puntos de código Unicode (`[...s].length` en la web, lo mismo en la API), igual que `varchar(n)` en Postgres; un nombre de 100 puntos de código que termina en emoji se acepta en ambos lados.
 
-### REQ-06 Contrato camelCase
+### REQ-06 Contrato JSON
 
 - **AC1:** Toda clave JSON que devuelve la API es camelCase (`createdAt`, nunca `created_at`).
 - **AC2:** Un fixture versionado `contract/post.json` se contrasta con la respuesta real de la API (mismas claves y mismos tipos de valor) mediante una prueba de integración de la API, y se verifica en tipos del lado web con `satisfies Post` más una prueba del conjunto de claves. Cambiar un lado sin el otro hace fallar una prueba.
@@ -102,7 +102,7 @@ Los posts se guardan en PostgreSQL mediante migraciones de Prisma.
 
 - **NFR-01 Ejecución con un solo comando:** `docker compose up --build` levanta db + api + web; la aplicación queda en `http://localhost:8080` y Swagger en `http://localhost:8080/api/docs`. Los healthchecks controlan el orden de arranque. Postgres también se publica en `127.0.0.1:5432` para las pruebas de integración locales y la preparación global de E2E.
 - **NFR-02 Entorno de desarrollo reproducible:** la versión de Node está fijada (`.nvmrc` + `engines`); `npm ci` en la raíz instala todos los workspaces; `.env.example` documenta cada variable.
-- **NFR-03 Compuertas de calidad (CI, todas bloqueantes, agregadas en un único job requerido `ci-passed`):** lint (incluida la regla de nombres camelCase), formato, typecheck; cobertura de Jest ≥90% de líneas y de ramas por aplicación; puntaje de mutación de Stryker ≥80% sobre el alcance configurado; integración de la API contra Postgres real; smoke de Compose (dentro del job E2E); E2E con Playwright en Chromium, Firefox y WebKit; verificación de trazabilidad; gitleaks; `npm audit --audit-level=high`.
+- **NFR-03 Compuertas de calidad (CI, todas bloqueantes, agregadas en un único job requerido `ci-passed`):** lint, formato, typecheck; cobertura de Jest ≥90% de líneas y de ramas por aplicación; puntaje de mutación de Stryker ≥80% sobre el alcance configurado; integración de la API contra Postgres real; smoke de Compose (dentro del job E2E); E2E con Playwright en Chromium, Firefox y WebKit; verificación de trazabilidad; gitleaks; `npm audit --audit-level=high`.
 - **NFR-04 Trazabilidad:** cada REQ tiene al menos una prueba automatizada cuyo título lleva un ID `[TC-…]` listado para ese REQ en `docs/TEST-PLAN.md`; un script hace fallar CI ante un REQ sin cobertura o un ID desconocido.
 - **NFR-05 Higiene de las pruebas:** sin `waitForTimeout`, sin aserciones que no puedan fallar, ninguna prueba depende de los datos o del orden de otra; las pruebas E2E crean sus propios datos con nombres únicos.
 - **NFR-06 Seguridad básica:** sin secretos en el repositorio; credenciales de la base de datos por variables de entorno; cuerpos de solicitud con lista blanca de propiedades; solo consultas parametrizadas (Prisma).
