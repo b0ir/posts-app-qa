@@ -1,0 +1,31 @@
+:root {
+  --color-paper: #f6f5f1;
+  --color-paper-raised: #fbfaf7;
+  --color-ink: #1f2328;
+  --color-ink-muted: #5c6066;
+  --color-rule: #d9d5cb;
+  --color-rule-strong: #1f2328;
+  --color-primary: #1d3a8a;
+  --color-primary-hover: #152c6b;
+  --color-danger: #b4381c;
+  --color-danger-hover: #8f2b14;
+  --color-focus: #1d3a8a;
+  --color-backdrop: rgb(31 35 40 / 45%);
+
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --text-sm: 0.8125rem;
+  --text-md: 1rem;
+  --text-xl: 2.5rem;
+
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+
+  --margin-column: 9rem;
+  --radius: 2px;
+  --rule-width: 1px;
+}
