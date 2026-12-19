@@ -3,7 +3,7 @@
 [![CI](https://github.com/b0ir/posts-app-qa/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/b0ir/posts-app-qa/actions/workflows/ci.yml)
 [![cobertura ≥90%](https://img.shields.io/badge/cobertura-%E2%89%A590%25-brightgreen)](#calidad)
 [![mutación ≥80%](https://img.shields.io/badge/mutaci%C3%B3n-%E2%89%A580%25-brightgreen)](#calidad)
-[![E2E Chromium | Firefox | WebKit](https://img.shields.io/badge/E2E-Chromium%20%7C%20Firefox%20%7C%20WebKit-blue)](#estrategia-de-pruebas)
+[![E2E Chromium | Firefox | WebKit | móvil](https://img.shields.io/badge/E2E-Chromium%20%7C%20Firefox%20%7C%20WebKit%20%7C%20m%C3%B3vil-blue)](#estrategia-de-pruebas)
 
 Aplicación de Posts (nombre y descripción) con React, NestJS y PostgreSQL, construida con foco en pruebas automatizadas. Se pueden crear, listar, eliminar y filtrar posts por nombre.
 
@@ -51,19 +51,19 @@ npm ci
 npx playwright install chromium firefox webkit
 ```
 
-| Script                     | Qué hace                                                                                |
-| -------------------------- | --------------------------------------------------------------------------------------- |
-| `npm run check`            | lint + format:check + typecheck + test:coverage                                         |
-| `npm run lint`             | ESLint en todo el repositorio                                                           |
-| `npm run format:check`     | Verifica el formato                                                                     |
-| `npm run typecheck`        | Revisa los types de TypeScript de cada workspace, sin generar archivos (`--noEmit`)     |
-| `npm run test:coverage`    | Pruebas unitarias con cobertura (mínimo 90% de líneas y ramas por workspace)            |
-| `npm run format`           | Formatea con Prettier                                                                   |
-| `npm test`                 | Pruebas unitarias (API, web y script de trazabilidad)                                   |
-| `npm run test:integration` | Pruebas de integración de la API contra PostgreSQL                                      |
-| `npm run traceability`     | Cruza `docs/TEST-PLAN.md` con los IDs citados en las pruebas                            |
-| `npm run mutation`         | Pruebas de mutación con Stryker sobre la API y la web                                   |
-| `npm run e2e`              | Pruebas E2E con Playwright en Chromium, Firefox y WebKit contra `http://localhost:8080` |
+| Script                     | Qué hace                                                                                              |
+| -------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `npm run check`            | lint + format:check + typecheck + test:coverage                                                       |
+| `npm run lint`             | ESLint en todo el repositorio                                                                         |
+| `npm run format:check`     | Verifica el formato                                                                                   |
+| `npm run typecheck`        | Revisa los types de TypeScript de cada workspace, sin generar archivos (`--noEmit`)                   |
+| `npm run test:coverage`    | Pruebas unitarias con cobertura (mínimo 90% de líneas y ramas por workspace)                          |
+| `npm run format`           | Formatea con Prettier                                                                                 |
+| `npm test`                 | Pruebas unitarias (API, web y script de trazabilidad)                                                 |
+| `npm run test:integration` | Pruebas de integración de la API contra PostgreSQL                                                    |
+| `npm run traceability`     | Cruza `docs/TEST-PLAN.md` con los IDs citados en las pruebas                                          |
+| `npm run mutation`         | Pruebas de mutación con Stryker sobre la API y la web                                                 |
+| `npm run e2e`              | Pruebas E2E con Playwright en Chromium, Firefox, WebKit y Chrome móvil contra `http://localhost:8080` |
 
 `npm run e2e` necesita el stack levantado con `docker compose up --build`. Cada prueba crea sus propios posts y los borra al terminar; los demás datos de la base no se tocan. Las opciones extra llegan a Playwright, por ejemplo `npm run e2e -- --project=chromium -g "TC-E2E-04"`.
 
@@ -91,7 +91,7 @@ El navegador habla solo con `web`, que sirve la aplicación y reenvía `/api` a 
 | Unitaria de API            | Jest                          | Servicio, validación, filtro de errores, parámetro `id` y health, con Prisma reemplazado por dobles          | 75                      |
 | Integración de API         | Jest + Supertest + PostgreSQL | Endpoints sobre HTTP contra una base real: migraciones, orden, límites, errores y contrato JSON              | 44                      |
 | Unitaria y componentes web | Jest + React Testing Library  | Store, selectores, validación, cliente HTTP y componentes, incluida la carga única bajo StrictMode           | 92                      |
-| E2E                        | Playwright + axe              | Flujos completos en el build de producción: conteo de solicitudes, estados, diálogo, teclado y accesibilidad | 21 × 3 navegadores = 63 |
+| E2E                        | Playwright + axe              | Flujos completos en el build de producción: conteo de solicitudes, estados, diálogo, teclado y accesibilidad | 21 × 4 navegadores = 84 |
 | Script de trazabilidad     | Jest                          | El parser del plan de pruebas y sus reglas                                                                   | 33                      |
 
 Cobertura: 100% de líneas y ramas en la API, la web y el script de trazabilidad. Mutación: 100% en la API (97 mutantes) y en la web (261 mutantes).
@@ -108,7 +108,7 @@ Cada pull request pasa por estos jobs de GitHub Actions; todos bloquean.
 | Unit tests with coverage         | Pruebas unitarias de los tres workspaces, con el resumen de cobertura en la página de la ejecución                                                                                                                                                                                     | Falla una prueba o la cobertura de líneas o de ramas de un workspace baja de 90% |
 | API integration tests            | Pruebas de integración contra un PostgreSQL 18 de servicio                                                                                                                                                                                                                             | Falla una prueba                                                                 |
 | Mutation testing                 | Stryker con el puntaje en la página de la ejecución y el reporte HTML como artifact `mutation-report`. En un pull request muta solo las aplicaciones que cambian (ambas si cambian los manifiestos de la raíz, `tsconfig.base.json`, `.nvmrc` o `contract/`); en `main`, siempre ambas | El puntaje de una aplicación baja de 80%                                         |
-| Compose smoke and E2E            | Levanta el stack con Compose, revisa la página, las cabeceras `Content-Security-Policy` y `X-Content-Type-Options`, `/api/health` y que la API no corra como root; después corre Playwright en los tres navegadores y sube el reporte como artifact `playwright-report`                | Falla un paso o una prueba (en CI se permite un reintento por prueba)            |
+| Compose smoke and E2E            | Levanta el stack con Compose, revisa la página, las cabeceras `Content-Security-Policy` y `X-Content-Type-Options`, `/api/health` y que la API no corra como root; después corre Playwright en los cuatro navegadores y sube el reporte como artifact `playwright-report`              | Falla un paso o una prueba (en CI se permite un reintento por prueba)            |
 | Secret scan and dependency audit | gitleaks sobre toda la historia de git y `npm audit`                                                                                                                                                                                                                                   | Aparece un secreto o una vulnerabilidad alta o crítica                           |
 | Requirement traceability         | `npm run traceability`                                                                                                                                                                                                                                                                 | Un requisito o un caso queda sin trazar                                          |
 | ci-passed                        | Reúne el resultado de todos los anteriores                                                                                                                                                                                                                                             | Alguno no terminó bien                                                           |

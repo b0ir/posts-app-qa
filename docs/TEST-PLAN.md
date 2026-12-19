@@ -9,7 +9,7 @@ Crear, listar, eliminar y filtrar posts por nombre en el navegador, la API REST 
 ## Fuera de alcance
 
 - Funcionalidades que no existen: edición de posts, autenticación, paginación, búsqueda en el servidor, botón de reintento en la carga inicial y despliegue en vivo.
-- Pruebas que no se hacen: carga y rendimiento, pruebas de penetración, regresión visual y navegadores móviles.
+- Pruebas que no se hacen: carga y rendimiento, pruebas de penetración, regresión visual y teléfonos reales (el navegador móvil se emula).
 - El reinicio de la API (REQ-01 AC1) se prueba en integración (TC-API-10), no en E2E, donde la persistencia se comprueba recargando la página (TC-E2E-01).
 
 ## Requisitos funcionales
@@ -109,21 +109,21 @@ El fixture versionado `contract/post.json` es la única definición compartida d
 
 - **NFR-01 Ejecución con un solo comando:** `docker compose up --build` levanta db + api + web; la aplicación queda en `http://localhost:8080` y Swagger en `http://localhost:8080/api/docs`. Los healthchecks controlan el orden de arranque. Postgres también se publica en `127.0.0.1:5432` para las pruebas de integración locales.
 - **NFR-02 Entorno de desarrollo reproducible:** la versión de Node está fijada (`.nvmrc` + `engines`); `npm ci` en la raíz instala todos los workspaces; `.env.example` documenta cada variable.
-- **NFR-03 Compuertas de calidad (CI, todas bloqueantes, agregadas en un único job requerido `ci-passed`):** lint, formato, typecheck; cobertura de Jest ≥90% de líneas y de ramas por aplicación; puntaje de mutación de Stryker ≥80% sobre el alcance configurado; integración de la API contra Postgres real; smoke de Compose (dentro del job E2E); E2E con Playwright en Chromium, Firefox y WebKit; verificación de trazabilidad; gitleaks; `npm audit --audit-level=high`.
+- **NFR-03 Compuertas de calidad (CI, todas bloqueantes, agregadas en un único job requerido `ci-passed`):** lint, formato, typecheck; cobertura de Jest ≥90% de líneas y de ramas por aplicación; puntaje de mutación de Stryker ≥80% sobre el alcance configurado; integración de la API contra Postgres real; smoke de Compose (dentro del job E2E); E2E con Playwright en Chromium, Firefox, WebKit y Chrome móvil (Pixel 7 emulado); verificación de trazabilidad; gitleaks; `npm audit --audit-level=high`.
 - **NFR-04 Trazabilidad:** cada REQ tiene al menos una prueba automatizada cuyo título lleva un ID `[TC-…]` listado para ese REQ en `docs/TEST-PLAN.md`; un script hace fallar CI ante un REQ sin cobertura o un ID desconocido.
 - **NFR-05 Higiene de las pruebas:** sin `waitForTimeout`, sin aserciones que no puedan fallar, ninguna prueba depende de los datos o del orden de otra; las pruebas E2E crean sus propios datos con nombres únicos.
 - **NFR-06 Seguridad básica:** sin secretos en el repositorio; credenciales de la base de datos por variables de entorno; cuerpos de solicitud con lista blanca de propiedades; solo consultas parametrizadas (Prisma); la web muestra los datos como texto (React escapa la salida, sin HTML sin escapar) y la página se sirve con `Content-Security-Policy: default-src 'self'` y `X-Content-Type-Options: nosniff`.
 
 ## Estrategia de pruebas
 
-| Nivel              | Herramienta                                                               | Cubre                                                                                                                                                                                                                            |
-| ------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unitaria de API    | Jest (clases instanciadas directamente, Prisma simulado)                  | lógica del servicio, reglas de validación de DTO, filtro de excepciones, análisis del id                                                                                                                                         |
-| Integración de API | Jest + Supertest + Postgres real                                          | REQ-01 a REQ-06 sobre HTTP, contra una base `posts_test` que se recrea y migra en cada ejecución y se trunca entre pruebas                                                                                                       |
-| Unitaria web       | Jest                                                                      | reducers de slices, thunks (guarda de carga única), selector y normalizador del filtro, validación en el cliente                                                                                                                 |
-| Componentes web    | Jest + React Testing Library                                              | comportamiento y estados de Form, Filter, List y ConfirmDialog (red simulada en el cliente de la API)                                                                                                                            |
-| E2E                | Playwright (POM) sobre el stack de Compose, en Chromium, Firefox y WebKit | REQ-01 y REQ-05 a REQ-12 de punta a punta: aserciones sobre el conteo de solicitudes, estados de carga, vacío y de error simulados, axe; cada prueba crea sus propios posts con un ID de ejecución único y los borra al terminar |
-| Mutación           | Stryker (runner de Jest)                                                  | API: todo el código propio salvo `main.ts` y los `*.module.ts`; web: todo el código propio salvo `main.tsx`; en ambos casos sobre las pruebas unitarias                                                                          |
+| Nivel              | Herramienta                                                                             | Cubre                                                                                                                                                                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unitaria de API    | Jest (clases instanciadas directamente, Prisma simulado)                                | lógica del servicio, reglas de validación de DTO, filtro de excepciones, análisis del id                                                                                                                                         |
+| Integración de API | Jest + Supertest + Postgres real                                                        | REQ-01 a REQ-06 sobre HTTP, contra una base `posts_test` que se recrea y migra en cada ejecución y se trunca entre pruebas                                                                                                       |
+| Unitaria web       | Jest                                                                                    | reducers de slices, thunks (guarda de carga única), selector y normalizador del filtro, validación en el cliente                                                                                                                 |
+| Componentes web    | Jest + React Testing Library                                                            | comportamiento y estados de Form, Filter, List y ConfirmDialog (red simulada en el cliente de la API)                                                                                                                            |
+| E2E                | Playwright (POM) sobre el stack de Compose, en Chromium, Firefox, WebKit y Chrome móvil | REQ-01 y REQ-05 a REQ-12 de punta a punta: aserciones sobre el conteo de solicitudes, estados de carga, vacío y de error simulados, axe; cada prueba crea sus propios posts con un ID de ejecución único y los borra al terminar |
+| Mutación           | Stryker (runner de Jest)                                                                | API: todo el código propio salvo `main.ts` y los `*.module.ts`; web: todo el código propio salvo `main.tsx`; en ambos casos sobre las pruebas unitarias                                                                          |
 
 La pirámide se mantiene: la mayoría de las pruebas son unitarias y rápidas; integración y E2E cubren lo que solo se ve con la base de datos real o en el navegador.
 
@@ -148,12 +148,12 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 
 ## Entornos
 
-| Nivel                                       | Local                                                     | CI (job)                   | Entorno                                                                                                         |
-| ------------------------------------------- | --------------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Unitaria de API, unitaria web y componentes | `npm test`                                                | `Unit tests with coverage` | Node 26 y Jest 30; la web con jsdom                                                                             |
-| Integración de API                          | `npm run test:integration`, con `docker compose up -d db` | `API integration tests`    | Node 26 y PostgreSQL 18 (`postgres:18-alpine`)                                                                  |
-| E2E                                         | `npm run e2e`, con `docker compose up --build`            | `Compose smoke and E2E`    | El stack de Compose (db, api y web en `http://localhost:8080`) y Playwright 1.66 con Chromium, Firefox y WebKit |
-| Mutación                                    | `npm run mutation`                                        | `Mutation testing`         | Stryker 10.2 sobre las pruebas unitarias de cada aplicación                                                     |
+| Nivel                                       | Local                                                     | CI (job)                   | Entorno                                                                                                                                         |
+| ------------------------------------------- | --------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unitaria de API, unitaria web y componentes | `npm test`                                                | `Unit tests with coverage` | Node 26 y Jest 30; la web con jsdom                                                                                                             |
+| Integración de API                          | `npm run test:integration`, con `docker compose up -d db` | `API integration tests`    | Node 26 y PostgreSQL 18 (`postgres:18-alpine`)                                                                                                  |
+| E2E                                         | `npm run e2e`, con `docker compose up --build`            | `Compose smoke and E2E`    | El stack de Compose (db, api y web en `http://localhost:8080`) y Playwright 1.66 con Chromium, Firefox, WebKit y Chrome móvil (Pixel 7 emulado) |
+| Mutación                                    | `npm run mutation`                                        | `Mutation testing`         | Stryker 10.2 sobre las pruebas unitarias de cada aplicación                                                                                     |
 
 ## Datos de prueba
 
@@ -175,7 +175,7 @@ Para dar por terminado un cambio (lo que exige `ci-passed` en CI):
 - Lint, formato y tipos sin errores.
 - Cobertura de las pruebas unitarias ≥90% de líneas y de ramas en cada workspace.
 - Puntaje de mutación ≥80% en cada aplicación mutada.
-- Integración y E2E sin fallas, en los tres navegadores (en CI se permite un reintento por prueba).
+- Integración y E2E sin fallas, en los cuatro navegadores (en CI se permite un reintento por prueba).
 - Cada requisito tiene al menos un caso citado por una prueba (`npm run traceability`).
 - gitleaks sin hallazgos y `npm audit` sin vulnerabilidades altas ni críticas.
 
