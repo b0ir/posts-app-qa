@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH, validatePost } from './validatePost';
 
-const valid = { name: 'POST 1', description: 'Hola como estás' };
+const valid = { name: 'POST 1', description: 'Hola, ¿cómo estás?' };
 
 function nameError(name: string) {
   return validatePost({ ...valid, name }).errors.name;
@@ -18,7 +18,9 @@ describe('validatePost', () => {
   });
 
   it('[TC-WEB-09] accepts a valid post and returns it trimmed', () => {
-    expect(validatePost({ name: '  POST 1 ', description: '\tHola como estás\n' })).toStrictEqual({
+    expect(
+      validatePost({ name: '  POST 1 ', description: '\tHola, ¿cómo estás?\n' }),
+    ).toStrictEqual({
       values: valid,
       errors: {},
     });

@@ -6,7 +6,7 @@ export function makePost(overrides: Partial<Post> = {}): Post {
   return {
     id: 1,
     name: 'POST 1',
-    description: 'Hola como estás',
+    description: 'Hola, ¿cómo estás?',
     createdAt: '2026-12-18T21:00:00.000Z',
     ...overrides,
   };
