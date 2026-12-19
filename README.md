@@ -6,7 +6,7 @@ Aplicación de Posts (nombre y descripción) con React, NestJS y PostgreSQL, con
 
 ## Inicio rápido
 
-Requisito: Docker con Compose.
+Requisito: [Docker](https://docs.docker.com/get-docker/) con Compose (incluido en Docker Desktop).
 
 ```bash
 git clone https://github.com/b0ir/posts-app-qa.git
@@ -24,7 +24,7 @@ Las variables de Compose tienen valores por defecto; para cambiarlos, copiar `.e
 
 ## Desarrollo local
 
-Requisito: Node.js 26.
+Requisito: [Node.js 26](https://nodejs.org/en/download).
 
 ```bash
 npm ci
