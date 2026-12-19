@@ -24,7 +24,7 @@ Run `npm run check` (lint, format, types, unit tests with coverage ≥90% lines 
 1. Put the case ID in the test title in brackets: `it('[TC-WEB-24] …')`. Prefixes name the level: `TC-API-nn` (API unit and integration), `TC-WEB-nn` (web unit and component), `TC-E2E-nn` (Playwright, which also carries `@REQ-nn` tags). Take the next free number; several tests may share one ID.
 2. Add a row to the "Casos de prueba" table: ID, REQ(s), level, a Spanish description of what is asserted, and the file.
 3. Add the ID to that REQ's row in "Matriz de trazabilidad"; the row must list exactly the cases the table assigns to that REQ.
-4. A requirement listed under "No implementado aún" must leave that list as soon as it has a case.
+4. A requirement with no test yet goes in a `## No implementado aún` list at the end of `docs/TEST-PLAN.md` (add the section if it is missing); it must leave that list as soon as it has a case, and the section goes when the list is empty.
 
 The script fails on: a REQ with no case (unless listed as not implemented), a listed REQ that has cases, a case no test cites, a test citing an unknown ID or `@REQ`, a duplicate ID, or a matrix row that does not match the table. A new requirement gets a `### REQ-nn` heading with numbered acceptance criteria (`AC1`, `AC2`, …) before its tests.
 

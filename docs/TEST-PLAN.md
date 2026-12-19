@@ -144,7 +144,7 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 
 `npm run traceability` (también en CI) lee este documento y los archivos de prueba (`*.spec.ts`, `*.int-spec.ts`, `*.test.ts(x)` en `apps/` y `e2e/`) y falla si:
 
-- un requisito no tiene casos de prueba y no está en «No implementado aún», o está en esa lista pero ya tiene casos;
+- un requisito no tiene casos de prueba (salvo que figure en una sección «No implementado aún» al final del documento), o figura en esa sección pero ya tiene casos;
 - un caso de la tabla no es citado por ninguna prueba, se repite, o apunta a un requisito inexistente;
 - una prueba cita un `[TC-…]` que no está en la tabla o una etiqueta `@REQ-nn` que no existe;
 - una fila de la matriz no coincide con los casos de la tabla para ese requisito, o un requisito tiene más de una fila;
@@ -237,9 +237,3 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 | REQ-10 | TC-WEB-06, TC-WEB-10, TC-WEB-20, TC-WEB-21, TC-WEB-22, TC-WEB-26, TC-E2E-12, TC-E2E-13, TC-E2E-14                       |
 | REQ-11 | TC-WEB-05, TC-WEB-07, TC-WEB-08, TC-WEB-19, TC-WEB-23, TC-WEB-24, TC-WEB-25, TC-E2E-09, TC-E2E-15, TC-E2E-16            |
 | REQ-12 | TC-E2E-17, TC-E2E-18                                                                                                    |
-
-## No implementado aún
-
-Los requisitos listados aquí quedan exentos de la verificación de trazabilidad hasta que se implementen; al final del proyecto esta lista debe estar vacía.
-
-Ninguno: todos los requisitos tienen casos de prueba.
