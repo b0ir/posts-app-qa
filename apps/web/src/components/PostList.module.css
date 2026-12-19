@@ -77,9 +77,14 @@
   color: var(--color-text-muted);
 }
 
-.actionColumn {
+.table .actionColumn {
   width: 7rem;
   text-align: right;
+}
+
+/* The button's own padding would push "Eliminar" left of the right-aligned "Acción". */
+.actionColumn button {
+  margin-right: calc(-1 * var(--space-sm));
 }
 
 @media (max-width: 40rem) {
@@ -93,7 +98,7 @@
     width: 36%;
   }
 
-  .actionColumn {
+  .table .actionColumn {
     width: 5.5rem;
   }
 }
