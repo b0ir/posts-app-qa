@@ -7,10 +7,14 @@ describe('createPrismaAdapter', () => {
     expect(() => createPrismaAdapter('')).toThrow('DATABASE_URL is not set');
   });
 
-  it('builds a pg adapter for the given connection string', () => {
-    expect(createPrismaAdapter('postgresql://user:pass@localhost:5432/db')).toBeInstanceOf(
-      PrismaPg,
-    );
+  it('builds a pg adapter for the given connection string, giving up on a connection after 5 s', () => {
+    const adapter = createPrismaAdapter('postgresql://user:pass@localhost:5432/db');
+
+    expect(adapter).toBeInstanceOf(PrismaPg);
+    expect((adapter as unknown as { config: unknown }).config).toEqual({
+      connectionString: 'postgresql://user:pass@localhost:5432/db',
+      connectionTimeoutMillis: 5000,
+    });
   });
 });
 

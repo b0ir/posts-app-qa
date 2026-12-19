@@ -14,7 +14,7 @@ describe('configureApp', () => {
       useGlobalPipes,
       useGlobalFilters,
     } as unknown as INestApplication;
-    jest.spyOn(SwaggerModule, 'createDocument').mockReturnValue({} as never);
+    const createDocument = jest.spyOn(SwaggerModule, 'createDocument').mockReturnValue({} as never);
     const setup = jest.spyOn(SwaggerModule, 'setup').mockImplementation(() => undefined);
 
     configureApp(app);
@@ -22,6 +22,12 @@ describe('configureApp', () => {
     expect(setGlobalPrefix).toHaveBeenCalledWith('api');
     expect(useGlobalPipes).toHaveBeenCalledWith(expect.any(ValidationPipe));
     expect(useGlobalFilters).toHaveBeenCalledWith(expect.any(ApiExceptionFilter));
+    expect(createDocument).toHaveBeenCalledWith(
+      app,
+      expect.objectContaining({
+        info: expect.objectContaining({ title: 'Posts API', version: '1.0' }) as unknown,
+      }),
+    );
     expect(setup).toHaveBeenCalledWith('api/docs', app, {});
   });
 });
