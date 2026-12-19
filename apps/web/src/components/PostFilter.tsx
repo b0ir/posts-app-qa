@@ -1,5 +1,7 @@
 import { useId, useState, type SubmitEvent } from 'react';
+import { truncateToCodePoints } from '../posts/codePoints';
 import { filterApplied } from '../posts/postsSlice';
+import { NAME_MAX_LENGTH } from '../posts/validatePost';
 import { useAppDispatch } from '../store';
 import controls from '../ui/controls.module.css';
 import styles from './PostFilter.module.css';
@@ -27,7 +29,8 @@ export function PostFilter() {
           type="text"
           value={term}
           onChange={(event) => {
-            setTerm(event.target.value);
+            // No name is longer than this, so a longer term could never match.
+            setTerm(truncateToCodePoints(event.target.value, NAME_MAX_LENGTH));
           }}
           autoComplete="off"
         />

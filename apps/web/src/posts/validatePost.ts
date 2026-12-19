@@ -1,3 +1,4 @@
+import { codePointLength } from './codePoints';
 import type { NewPost } from './post';
 
 export const NAME_MAX_LENGTH = 100;
@@ -28,12 +29,6 @@ const COPY: Record<keyof NewPost, FieldCopy> = {
     forbidden: 'La descripción contiene caracteres no permitidos',
   },
 };
-
-// Length is counted in Unicode code points, as the API and Postgres varchar(n) do.
-function codePointLength(value: string): number {
-  // eslint-disable-next-line @typescript-eslint/no-misused-spread -- code points are the unit on purpose (see above)
-  return [...value].length;
-}
 
 // Same rules, in the same order, as the API's post text validator.
 function fieldError(value: string, maxLength: number, copy: FieldCopy): string | undefined {

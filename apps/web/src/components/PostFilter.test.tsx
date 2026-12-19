@@ -58,6 +58,22 @@ describe('PostFilter', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
+  it('[TC-WEB-24] accepts at most 100 code points, counting an emoji as one', async () => {
+    const { user } = await renderLoaded();
+
+    await user.click(filterInput());
+    await user.paste(`${'a'.repeat(99)}😀😀 extra`);
+    expect(filterInput()).toHaveValue(`${'a'.repeat(99)}😀`);
+
+    await user.type(filterInput(), 'b');
+    expect(filterInput()).toHaveValue(`${'a'.repeat(99)}😀`);
+
+    await user.clear(filterInput());
+    await user.click(filterInput());
+    await user.paste('a'.repeat(100));
+    expect(filterInput()).toHaveValue('a'.repeat(100));
+  });
+
   it('[TC-WEB-23] sends no request when filtering', async () => {
     const { client, user } = await renderLoaded();
 
