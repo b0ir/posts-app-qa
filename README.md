@@ -41,11 +41,14 @@ npx playwright install chromium
 | `npm test`                 | Pruebas unitarias (API, web y script de trazabilidad)                        |
 | `npm run test:coverage`    | Pruebas unitarias con cobertura (mínimo 90% de líneas y ramas por workspace) |
 | `npm run test:integration` | Pruebas de integración de la API contra PostgreSQL                           |
+| `npm run mutation`         | Pruebas de mutación con Stryker sobre la API (falla con un puntaje bajo 80%) |
 | `npm run e2e`              | Pruebas E2E con Playwright contra `http://localhost:8080`                    |
 | `npm run traceability`     | Cruza `docs/TEST-PLAN.md` con los IDs citados en las pruebas                 |
 | `npm run check`            | lint + format:check + typecheck + test:coverage                              |
 
 `npm run e2e` necesita el stack levantado con `docker compose up --build`.
+
+`npm run mutation` deja el reporte HTML en `apps/api/reports/mutation/index.html`; en CI se publica como artefacto `mutation-report` y el puntaje aparece en el resumen del job.
 
 `npm run test:integration` necesita PostgreSQL en `127.0.0.1:5432` (`docker compose up -d db`); en cada ejecución borra y recrea la base `posts_test` y le aplica las migraciones, sin tocar la base `posts` de la aplicación.
 

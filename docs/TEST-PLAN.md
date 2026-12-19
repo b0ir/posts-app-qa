@@ -109,14 +109,14 @@ Los posts se guardan en PostgreSQL mediante migraciones de Prisma.
 
 ## Estrategia de pruebas
 
-| Nivel              | Herramienta                                         | Cubre                                                                                                                      |
-| ------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Unitaria de API    | Jest (módulo de testing de NestJS, Prisma simulado) | lógica del servicio, reglas de validación de DTO, filtro de excepciones, análisis del id                                   |
-| Integración de API | Jest + Supertest + Postgres real                    | REQ-01 a REQ-06 sobre HTTP, contra una base `posts_test` que se recrea y migra en cada ejecución y se trunca entre pruebas |
-| Unitaria web       | Jest                                                | reducers de slices, thunks (guarda de carga única), selector y normalizador del filtro, validación en el cliente           |
-| Componentes web    | Jest + React Testing Library                        | comportamiento y estados de Form, Filter, List y ConfirmDialog (red simulada en el cliente de la API)                      |
-| E2E                | Playwright (POM) sobre el stack de Compose          | REQ-07 a REQ-12 de punta a punta: aserciones sobre el conteo de solicitudes, estados vacío y de error simulados, axe       |
-| Mutación           | Stryker (runner de Jest)                            | API: servicio + DTOs + filtro; web: slice + selectores + validación                                                        |
+| Nivel              | Herramienta                                         | Cubre                                                                                                                                                             |
+| ------------------ | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unitaria de API    | Jest (módulo de testing de NestJS, Prisma simulado) | lógica del servicio, reglas de validación de DTO, filtro de excepciones, análisis del id                                                                          |
+| Integración de API | Jest + Supertest + Postgres real                    | REQ-01 a REQ-06 sobre HTTP, contra una base `posts_test` que se recrea y migra en cada ejecución y se trunca entre pruebas                                        |
+| Unitaria web       | Jest                                                | reducers de slices, thunks (guarda de carga única), selector y normalizador del filtro, validación en el cliente                                                  |
+| Componentes web    | Jest + React Testing Library                        | comportamiento y estados de Form, Filter, List y ConfirmDialog (red simulada en el cliente de la API)                                                             |
+| E2E                | Playwright (POM) sobre el stack de Compose          | REQ-07 a REQ-12 de punta a punta: aserciones sobre el conteo de solicitudes, estados vacío y de error simulados, axe                                              |
+| Mutación           | Stryker (runner de Jest)                            | API: todo el código propio (servicio, DTOs, validador, filtro de errores, pipe del id, health), sobre las pruebas unitarias; web: slice + selectores + validación |
 
 Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las pruebas de Playwright además llevan etiquetas `@REQ-nn`, y el título de cada prueba incluye su ID `[TC-…]`.
 
