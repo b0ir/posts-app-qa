@@ -1,0 +1,10 @@
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-md);
+}
+
+.field {
+  flex: 1 1 14rem;
+}

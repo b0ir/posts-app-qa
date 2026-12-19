@@ -1,5 +1,68 @@
 .app {
-  max-width: 56rem;
+  max-width: 64rem;
   margin: 0 auto;
-  padding: var(--space-lg) var(--space-md);
+  padding: var(--space-xl) var(--space-lg);
+}
+
+.masthead {
+  margin-bottom: var(--space-xl);
+  padding-bottom: var(--space-md);
+  border-bottom: 3px double var(--color-rule-strong);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.region {
+  display: grid;
+  grid-template-columns: var(--margin-column) minmax(0, 1fr);
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
+}
+
+.regionTitle {
+  margin: 0;
+  padding-top: var(--space-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant: small-caps;
+  letter-spacing: 0.12em;
+  text-transform: lowercase;
+  color: var(--color-ink-muted);
+}
+
+.regionNumber {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-variant: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--color-danger);
+}
+
+.regionBody {
+  min-width: 0;
+}
+
+@media (max-width: 40rem) {
+  .app {
+    padding: var(--space-lg) var(--space-md);
+  }
+
+  .region {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-sm);
+  }
+
+  .regionNumber {
+    display: inline;
+    margin-right: var(--space-sm);
+    font-size: 1rem;
+  }
 }
