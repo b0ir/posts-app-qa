@@ -2,7 +2,7 @@
   "name": "posts-app-qa",
   "private": true,
   "engines": {
-    "node": ">=26"
+    "node": ">=26 <27"
   },
   "workspaces": [
     "apps/api",
