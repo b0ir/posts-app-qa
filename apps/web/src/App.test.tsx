@@ -3,21 +3,10 @@ import { screen, within } from '@testing-library/react';
 import type { Post } from './posts/post';
 import { PostsClientError } from './posts/postsClient';
 import { makePost } from './test/fakes';
-import { deferred, renderApp } from './test/render';
+import { deferred, renderApp, tableRows } from './test/render';
 
 const newer = makePost({ id: 2, name: 'POST 2', description: 'Segundo' });
 const older = makePost({ id: 1, name: 'POST 1', description: 'Primero' });
-
-function rowsOf(table: HTMLElement) {
-  return within(table)
-    .getAllByRole('row')
-    .slice(1)
-    .map((row) =>
-      within(row)
-        .getAllByRole('cell')
-        .map((cell) => cell.textContent),
-    );
-}
 
 describe('App', () => {
   it('[TC-WEB-12] calls the list endpoint once when rendered under StrictMode', async () => {
@@ -90,7 +79,7 @@ describe('App', () => {
         .getAllByRole('columnheader')
         .map((header) => header.textContent),
     ).toEqual(['Nombre', 'Descripción', 'Acción']);
-    expect(rowsOf(table)).toEqual([
+    expect(tableRows()).toEqual([
       ['POST 2', 'Segundo', 'Eliminar'],
       ['POST 1', 'Primero', 'Eliminar'],
     ]);
@@ -118,9 +107,9 @@ describe('App', () => {
   it('[TC-WEB-14] shows a name and description that contain HTML as plain text', async () => {
     const markup = '<img src=x onerror="alert(1)">';
     const { container } = renderApp([makePost({ name: markup, description: `<b>${markup}</b>` })]);
-    const table = await screen.findByRole('table');
+    await screen.findByRole('table');
 
-    expect(rowsOf(table)).toEqual([[markup, `<b>${markup}</b>`, 'Eliminar']]);
+    expect(tableRows()).toEqual([[markup, `<b>${markup}</b>`, 'Eliminar']]);
     expect(container.querySelector('img, b')).toBeNull();
   });
 });

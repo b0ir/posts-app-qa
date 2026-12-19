@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { makePost } from '../test/fakes';
-import { renderApp } from '../test/render';
+import { renderLoadedApp, rowNames } from '../test/render';
 
 const posts = [
   makePost({ id: 3, name: 'Café de la mañana' }),
@@ -9,17 +9,8 @@ const posts = [
   makePost({ id: 1, name: 'post 2 bis' }),
 ];
 
-async function renderLoaded() {
-  const view = renderApp(posts);
-  await screen.findByRole('table');
-  return view;
-}
-
-function rowNames() {
-  return screen
-    .getAllByRole('row')
-    .slice(1)
-    .map((row) => within(row).getAllByRole('cell')[0]?.textContent);
+function renderLoaded() {
+  return renderLoadedApp(posts);
 }
 
 function filterInput() {

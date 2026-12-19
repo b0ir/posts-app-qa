@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 import { createAppStore, type AppStore } from '../store';
 import { fakePostsClient, makePost, type FakePostsClient } from '../test/fakes';
+import { deferred } from '../test/render';
 import { PostsClientError } from './postsClient';
 import {
   createErrorCleared,
@@ -12,16 +13,6 @@ import {
   noticeDismissed,
 } from './postsSlice';
 import { selectVisiblePosts } from './selectors';
-
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  let reject!: (reason: unknown) => void;
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res;
-    reject = rej;
-  });
-  return { promise, resolve, reject };
-}
 
 const older = makePost({ id: 1, name: 'Café de la mañana' });
 const newer = makePost({ id: 2, name: 'POST 2', createdAt: '2026-12-19T10:00:00.000Z' });

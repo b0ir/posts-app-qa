@@ -3,15 +3,13 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { Post } from '../posts/post';
 import { PostsClientError } from '../posts/postsClient';
 import { makePost } from '../test/fakes';
-import { deferred, renderApp } from '../test/render';
+import { deferred, renderLoadedApp, rowNames } from '../test/render';
 
 const existing = makePost({ id: 1, name: 'POST 1', description: 'Primero' });
 const created = makePost({ id: 2, name: 'Nuevo', description: 'Recién creado' });
 
-async function renderLoaded(posts: Post[] = [existing]) {
-  const view = renderApp(posts);
-  await screen.findByRole('table');
-  return view;
+function renderLoaded(posts: Post[] = [existing]) {
+  return renderLoadedApp(posts);
 }
 
 function nameInput() {
@@ -20,13 +18,6 @@ function nameInput() {
 
 function descriptionInput() {
   return screen.getByLabelText('Descripción');
-}
-
-function rowNames() {
-  return screen
-    .getAllByRole('row')
-    .slice(1)
-    .map((row) => within(row).getAllByRole('cell')[0]?.textContent);
 }
 
 describe('PostForm', () => {

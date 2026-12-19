@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
 import { Provider } from 'react-redux';
@@ -31,4 +31,27 @@ export function renderApp(list: Post[] | Promise<Post[]> = [], { strictMode = tr
   );
   const view = render(strictMode ? <StrictMode>{app}</StrictMode> : app);
   return { client, store, user, ...view };
+}
+
+// The App with its list loaded: resolves once the table is on screen.
+export async function renderLoadedApp(posts: Post[]) {
+  const view = renderApp(posts);
+  await screen.findByRole('table');
+  return view;
+}
+
+// The text of each body row's cells, in table order.
+export function tableRows() {
+  return screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) =>
+      within(row)
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent),
+    );
+}
+
+export function rowNames() {
+  return tableRows().map(([name]) => name);
 }

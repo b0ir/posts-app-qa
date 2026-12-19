@@ -4,15 +4,13 @@ import userEvent from '@testing-library/user-event';
 import type { Post } from '../posts/post';
 import { PostsClientError } from '../posts/postsClient';
 import { makePost } from '../test/fakes';
-import { deferred, renderApp } from '../test/render';
+import { deferred, renderApp, renderLoadedApp } from '../test/render';
 
 const first = makePost({ id: 2, name: 'POST 2', description: 'Segundo' });
 const second = makePost({ id: 1, name: 'POST 1', description: 'Primero' });
 
-async function renderLoaded() {
-  const view = renderApp([first, second]);
-  await screen.findByRole('table');
-  return view;
+function renderLoaded() {
+  return renderLoadedApp([first, second]);
 }
 
 function rowButton(name: string) {
