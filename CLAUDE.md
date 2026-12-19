@@ -32,6 +32,7 @@ The script fails on: a REQ with no case (unless listed as not implemented), a li
 
 - Each new behaviour: break the code once and watch its test go red before trusting it.
 - No assertion that cannot fail, no fixed sleeps, no test depending on another's data or order.
+- Run Jest through the npm scripts (`npm test --workspace apps/api -- <pattern>`), not `npx jest`: they pass `--experimental-vm-modules`, which Jest needs to load NestJS 12's ESM-only packages.
 - Surviving mutants: add the missing test, or remove code that cannot change an outcome; disable a mutant only with a `// Stryker disable … : reason` comment when it is truly equivalent.
 
 ## E2E tests (`e2e/`)
