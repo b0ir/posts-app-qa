@@ -11,6 +11,8 @@ export default defineConfig(
     '**/dist/',
     '**/coverage/',
     'apps/api/src/generated/',
+    '**/.stryker-tmp/',
+    '**/reports/',
     'e2e/playwright-report/',
     'e2e/test-results/',
   ]),
