@@ -36,7 +36,7 @@ The script fails on: a REQ with no case (unless listed as not implemented), a li
 
 ## E2E tests (`e2e/`)
 
-- They run against the running Compose stack in Chromium, Firefox and WebKit (`npx playwright install chromium firefox webkit` once). Rebuild with `docker compose up --build` first, or they test a stale image.
+- They run against the running Compose stack in Chromium, Firefox and WebKit (`npx playwright install chromium firefox webkit` once). Rebuild with `docker compose up --build` first, or they test a stale image. Extra flags reach Playwright: `npm run e2e -- --project=chromium -g "TC-E2E-04"`.
 - Import `test` and `expect` from `e2e/support/fixtures.ts`, not from `@playwright/test`. Every test gets a unique `runId`; put it in every post name and assert only on rows carrying it, because tests run in parallel against a shared database. The `api` fixture deletes the test's posts afterwards; the database is never truncated.
 - Locate elements through `PostsPage` (`e2e/support/posts-page.ts`) by role and accessible name. No CSS selectors or test ids.
 - States that depend on the whole list (loading, empty, load error) and server failures are stubbed with `page.route`. Hold a response with `deferred()`, never with a timeout.
