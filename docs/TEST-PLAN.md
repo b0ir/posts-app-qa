@@ -93,6 +93,7 @@ El fixture versionado `contract/post.json` es la única definición compartida d
 - **AC3:** Un término vacío o con solo espacios → se muestran todos los posts.
 - **AC4:** Sin coincidencias → "Sin resultados para «{term}»".
 - **AC5:** Filtrar no envía ninguna solicitud de red (es un selector de Redux sobre el store).
+- **AC6:** El campo de filtro admite hasta 100 puntos de código, el largo máximo de un nombre (un emoji cuenta como uno); lo que exceda se descarta al escribir o pegar.
 
 ### REQ-12 Accesibilidad
 
@@ -197,24 +198,26 @@ Esquema de IDs de casos de prueba: `TC-API-nn`, `TC-WEB-nn` y `TC-E2E-nn`. Las p
 | TC-WEB-21 | REQ-10         | Componente  | Confirmar envía un solo `DELETE`; mientras está en curso quedan deshabilitados los botones del diálogo y los `Eliminar` de las filas; al terminar cierra el diálogo y quita la fila                                                                                                         | `apps/web/src/components/PostList.test.tsx`                                     |
 | TC-WEB-22 | REQ-10         | Componente  | Un error de red o 5xx cierra el diálogo, conserva la fila y muestra «No se pudo eliminar el post»; un 404 quita la fila y muestra «El post ya no existía»; el aviso se puede cerrar                                                                                                         | `apps/web/src/components/PostList.test.tsx`                                     |
 | TC-WEB-23 | REQ-11         | Componente  | El filtro se aplica con `Buscar` o Enter, no al escribir; ignora mayúsculas, tildes y espacios; un término vacío muestra todo; sin coincidencias anuncia «Sin resultados para «{término}»» como mensaje de estado; no envía solicitudes                                                     | `apps/web/src/components/PostFilter.test.tsx`                                   |
+| TC-WEB-24 | REQ-11         | Componente  | El campo de filtro corta en 100 puntos de código al pegar o escribir, sin partir un emoji, y acepta exactamente 100                                                                                                                                                                         | `apps/web/src/components/PostFilter.test.tsx`                                   |
+| TC-WEB-25 | REQ-05, REQ-11 | Unitaria    | El largo se cuenta en puntos de código (un emoji cuenta como uno) y el recorte a N puntos de código no parte un emoji                                                                                                                                                                       | `apps/web/src/posts/codePoints.test.ts`                                         |
 
 _Se completa a medida que se implementan los requisitos._
 
 ## Matriz de trazabilidad
 
-| REQ    | Casos de prueba                                                             |
-| ------ | --------------------------------------------------------------------------- |
-| REQ-01 | TC-API-01, TC-API-09, TC-API-10, TC-API-11                                  |
-| REQ-02 | TC-API-02, TC-API-07, TC-API-12, TC-API-13, TC-API-14                       |
-| REQ-03 | TC-API-03, TC-API-15, TC-API-16                                             |
-| REQ-04 | TC-API-04, TC-API-05, TC-API-08, TC-API-17, TC-API-18, TC-API-19            |
-| REQ-05 | TC-API-06, TC-API-07, TC-API-08, TC-API-20, TC-API-21, TC-WEB-09, TC-WEB-15 |
-| REQ-06 | TC-API-22, TC-WEB-11                                                        |
-| REQ-07 | TC-WEB-01, TC-WEB-02, TC-WEB-12                                             |
-| REQ-08 | TC-WEB-04, TC-WEB-05, TC-WEB-10, TC-WEB-16, TC-WEB-17, TC-WEB-18, TC-WEB-19 |
-| REQ-09 | TC-WEB-03, TC-WEB-13, TC-WEB-14                                             |
-| REQ-10 | TC-WEB-06, TC-WEB-10, TC-WEB-20, TC-WEB-21, TC-WEB-22                       |
-| REQ-11 | TC-WEB-05, TC-WEB-07, TC-WEB-08, TC-WEB-19, TC-WEB-23                       |
+| REQ    | Casos de prueba                                                                        |
+| ------ | -------------------------------------------------------------------------------------- |
+| REQ-01 | TC-API-01, TC-API-09, TC-API-10, TC-API-11                                             |
+| REQ-02 | TC-API-02, TC-API-07, TC-API-12, TC-API-13, TC-API-14                                  |
+| REQ-03 | TC-API-03, TC-API-15, TC-API-16                                                        |
+| REQ-04 | TC-API-04, TC-API-05, TC-API-08, TC-API-17, TC-API-18, TC-API-19                       |
+| REQ-05 | TC-API-06, TC-API-07, TC-API-08, TC-API-20, TC-API-21, TC-WEB-09, TC-WEB-15, TC-WEB-25 |
+| REQ-06 | TC-API-22, TC-WEB-11                                                                   |
+| REQ-07 | TC-WEB-01, TC-WEB-02, TC-WEB-12                                                        |
+| REQ-08 | TC-WEB-04, TC-WEB-05, TC-WEB-10, TC-WEB-16, TC-WEB-17, TC-WEB-18, TC-WEB-19            |
+| REQ-09 | TC-WEB-03, TC-WEB-13, TC-WEB-14                                                        |
+| REQ-10 | TC-WEB-06, TC-WEB-10, TC-WEB-20, TC-WEB-21, TC-WEB-22                                  |
+| REQ-11 | TC-WEB-05, TC-WEB-07, TC-WEB-08, TC-WEB-19, TC-WEB-23, TC-WEB-24, TC-WEB-25            |
 
 _Se completa a medida que se implementan los requisitos._
 
