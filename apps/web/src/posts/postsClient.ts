@@ -28,12 +28,17 @@ async function readJson(response: Response): Promise<unknown> {
 
 function validationMessages(body: unknown): string[] {
   const message = (body as { message?: unknown } | null)?.message;
+  if (typeof message === 'string') {
+    return [message];
+  }
   return Array.isArray(message) ? message.map(String) : [];
 }
 
 async function failureOf(response: Response): Promise<PostsClientFailure> {
   if (response.status === 400) {
-    return { kind: 'validation', messages: validationMessages(await readJson(response)) };
+    const messages = validationMessages(await readJson(response));
+    // Without a message to show, a 400 is reported like any other failed request.
+    return messages.length > 0 ? { kind: 'validation', messages } : { kind: 'failed' };
   }
   if (response.status === 404) {
     return { kind: 'notFound' };

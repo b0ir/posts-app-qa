@@ -81,18 +81,21 @@ describe('postsClient', () => {
     });
   });
 
-  it('[TC-WEB-10] maps a 400 without a message list to a validation failure with no messages', async () => {
-    const { client } = clientReturning(jsonResponse(400, { message: 'oops' }));
+  it('[TC-WEB-10] maps a 400 with a single string message to a validation failure', async () => {
+    const { client } = clientReturning(
+      jsonResponse(400, { message: 'Unexpected token } in JSON' }),
+    );
     await expect(failureOf(client.create(post))).resolves.toEqual({
       kind: 'validation',
-      messages: [],
+      messages: ['Unexpected token } in JSON'],
     });
+  });
 
-    const nullBody = clientReturning(jsonResponse(400, null));
-    await expect(failureOf(nullBody.client.create(post))).resolves.toEqual({
-      kind: 'validation',
-      messages: [],
-    });
+  it('[TC-WEB-10] maps a 400 with no message to a generic failure', async () => {
+    for (const body of [null, {}, { message: [] }, { message: 42 }]) {
+      const { client } = clientReturning(jsonResponse(400, body));
+      await expect(failureOf(client.create(post))).resolves.toEqual({ kind: 'failed' });
+    }
   });
 
   it('[TC-WEB-10] maps a 404 to notFound', async () => {
